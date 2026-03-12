@@ -230,10 +230,48 @@ code {
   background: transparent;
 }
 
-.btn-secondary:hover {
+.btn-secondary:hover:not([aria-disabled="true"]) {
   border-color: var(--accent-cyan);
   color: var(--accent-cyan);
   transform: translateY(-2px);
+}
+
+.btn[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Tooltip for Disabled buttons */
+.tooltip-wrapper {
+  position: relative;
+  display: inline-block;
+  cursor: not-allowed;
+}
+
+.tooltip-wrapper[data-tooltip]:hover::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  top: -35px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--border-medium);
+  z-index: 10;
+  pointer-events: none;
+}
+
+/* Tooltip Position: Bottom */
+.tooltip-wrapper[data-tooltip-pos="bottom"][data-tooltip]:hover::after {
+  top: calc(100% + 10px);
+  bottom: auto;
 }
 
 /* --- Scroll Animations --- */
