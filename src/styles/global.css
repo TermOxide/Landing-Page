@@ -288,6 +288,11 @@ code {
   transform: translateY(0);
 }
 
+/* Once visible, clear delay so hover transitions aren't delayed */
+.stagger-children .reveal.visible {
+  transition-delay: 0s !important;
+}
+
 .reveal-left {
   opacity: 0;
   transform: translateX(-40px);
@@ -314,7 +319,7 @@ code {
   transform: translateX(0);
 }
 
-/* Staggered children */
+/* Staggered children entrance animation */
 .stagger-children .reveal:nth-child(1) {
   transition-delay: 0s;
 }
@@ -332,6 +337,32 @@ code {
 }
 .stagger-children .reveal:nth-child(6) {
   transition-delay: 0.5s;
+}
+
+/* --- Syntax Highlighting --- */
+.t-keyword {
+  color: #c792ea;
+}
+.t-fn {
+  color: #82aaff;
+}
+.t-macro {
+  color: #89ddff;
+}
+.t-component {
+  color: #ffcb6b;
+}
+.t-attr {
+  color: #c3e88d;
+}
+.t-string {
+  color: #c3e88d;
+}
+.t-number {
+  color: #f78c6c;
+}
+.t-punctuation {
+  color: #89ddff;
 }
 
 /* --- Keyframes --- */
