@@ -1,0 +1,174 @@
+---
+const layers = [
+  {
+    number: 5,
+    name: "Component Library",
+    description: "Text, Box, Button, TextInput, List, Checkbox",
+    color: "var(--accent-cyan)",
+  },
+  {
+    number: 4,
+    name: "Component System",
+    description: "ComponentTrait, rsx! macro, Props, Context, FocusManager",
+    color: "#7DCFFF",
+  },
+  {
+    number: 3,
+    name: "Rendering Bridge",
+    description: "RenderLoop, Renderer, EventRouter, ViewNode → ratatui",
+    color: "#BB9AF7",
+  },
+  {
+    number: 2,
+    name: "Layout Engine",
+    description: "LayoutEngine, CoordMapper, StyleSheet → taffy (Flexbox)",
+    color: "#FF9E64",
+  },
+  {
+    number: 1,
+    name: "Reactive Core",
+    description: "ArcRwSignal, ArcMemo, Effect, Resource → reactive_graph",
+    color: "#F7768E",
+  },
+];
+---
+
+<section id="architecture" class="section architecture">
+  <div class="container">
+    <h2 class="section-title reveal">Layered Architecture</h2>
+    <p class="section-subtitle reveal">
+      Five strictly unidirectional layers. Each depends only on the one below —
+      testable, modular, clean.
+    </p>
+
+    <div class="arch-stack stagger-children">
+      {
+        layers.map((layer) => (
+          <div
+            class="arch-layer reveal"
+            style={`--layer-color: ${layer.color}`}
+          >
+            <div class="layer-number">L{layer.number}</div>
+            <div class="layer-content">
+              <h3 class="layer-name">{layer.name}</h3>
+              <p class="layer-desc">{layer.description}</p>
+            </div>
+            <div class="layer-arrow">
+              {layer.number > 1 && (
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <polyline points="19 12 12 19 5 12" />
+                </svg>
+              )}
+            </div>
+          </div>
+        ))
+      }
+    </div>
+
+    <p class="arch-note reveal">
+      Your application sits <strong>above Layer 5</strong>, consuming only the
+      public API.
+    </p>
+  </div>
+</section>
+
+<style>
+  .architecture {
+    background: var(--bg-secondary);
+  }
+
+  .arch-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .arch-layer {
+    display: flex;
+    align-items: center;
+    gap: var(--space-lg);
+    padding: var(--space-md) var(--space-xl);
+    background: var(--bg-primary);
+    border: 1px solid var(--border-subtle);
+    border-left: 3px solid var(--layer-color);
+    border-radius: var(--radius-md);
+    transition: all 0.3s ease;
+  }
+
+  .arch-layer:hover {
+    border-color: var(--layer-color);
+    box-shadow: 0 0 15px color-mix(in srgb, var(--layer-color) 20%, transparent);
+    transform: translateX(4px);
+  }
+
+  .layer-number {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--layer-color);
+    background: color-mix(in srgb, var(--layer-color) 10%, transparent);
+    padding: var(--space-xs) var(--space-sm);
+    border-radius: var(--radius-sm);
+    white-space: nowrap;
+  }
+
+  .layer-content {
+    flex: 1;
+  }
+
+  .layer-name {
+    font-family: var(--font-mono);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 2px;
+  }
+
+  .layer-desc {
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+
+  .layer-arrow {
+    color: var(--text-muted);
+    width: 16px;
+    flex-shrink: 0;
+  }
+
+  .arch-note {
+    text-align: center;
+    margin-top: var(--space-xl);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+  }
+
+  .arch-note strong {
+    color: var(--accent-cyan);
+  }
+
+  @media (max-width: 640px) {
+    .arch-layer {
+      padding: var(--space-md);
+      gap: var(--space-md);
+    }
+
+    .layer-desc {
+      font-size: 0.75rem;
+    }
+  }
+</style>

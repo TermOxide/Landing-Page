@@ -1,0 +1,239 @@
+---
+import ThemeToggle from "./ThemeToggle.astro";
+---
+
+<nav class="navbar">
+  <div class="navbar-inner container">
+    <a href="/" class="navbar-logo" aria-label="TermOxide Home">
+      <img src="/images/logo.svg" alt="TermOxide" width="32" height="32" />
+      <span class="logo-text">TermOxide</span>
+    </a>
+
+    <div class="navbar-links">
+      <a href="#features" class="nav-link">Features</a>
+      <a href="#architecture" class="nav-link">Architecture</a>
+      <a href="#comparison" class="nav-link">Compare</a>
+      <a href="#roadmap" class="nav-link">Roadmap</a>
+      <a
+        href="https://discord.gg/D48b9sx72v"
+        class="nav-link"
+        target="_blank"
+        rel="noopener noreferrer">Discord</a
+      >
+    </div>
+
+    <div class="navbar-actions">
+      <a
+        href="https://github.com/TermOxide/TermOxide"
+        class="btn btn-secondary btn-sm"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="currentColor"
+        >
+          <path
+            d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"
+          ></path>
+        </svg>
+        GitHub
+      </a>
+      <ThemeToggle />
+    </div>
+
+    <button
+      class="mobile-menu-btn"
+      id="mobile-menu-btn"
+      aria-label="Toggle menu"
+    >
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- Mobile overlay menu -->
+<div class="mobile-menu" id="mobile-menu">
+  <a href="#features" class="mobile-link">Features</a>
+  <a href="#architecture" class="mobile-link">Architecture</a>
+  <a href="#comparison" class="mobile-link">Compare</a>
+  <a href="#roadmap" class="mobile-link">Roadmap</a>
+  <a
+    href="https://discord.gg/D48b9sx72v"
+    class="mobile-link"
+    target="_blank"
+    rel="noopener noreferrer">Discord</a
+  >
+  <a
+    href="https://github.com/TermOxide/TermOxide"
+    class="mobile-link"
+    target="_blank"
+    rel="noopener noreferrer">GitHub</a
+  >
+</div>
+
+<script>
+  const menuBtn = document.getElementById("mobile-menu-btn");
+  const mobileMenu = document.getElementById("mobile-menu");
+
+  menuBtn?.addEventListener("click", () => {
+    mobileMenu?.classList.toggle("open");
+    menuBtn.classList.toggle("active");
+  });
+
+  // Close menu when clicking a link
+  mobileMenu?.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", () => {
+      mobileMenu.classList.remove("open");
+      menuBtn?.classList.remove("active");
+    });
+  });
+</script>
+
+<style>
+  .navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    background: rgba(10, 14, 23, 0.8);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-subtle);
+    transition: background 0.3s ease;
+  }
+
+  :global([data-theme="light"]) .navbar {
+    background: rgba(248, 250, 252, 0.85);
+  }
+
+  .navbar-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+  }
+
+  .navbar-logo {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+
+  .logo-text {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 1.125rem;
+    background: var(--gradient-accent);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .navbar-links {
+    display: flex;
+    gap: var(--space-xl);
+  }
+
+  .nav-link {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    transition: color 0.2s ease;
+    font-weight: 500;
+  }
+
+  .nav-link:hover {
+    color: var(--accent-cyan);
+  }
+
+  .navbar-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+  }
+
+  .btn-sm {
+    padding: var(--space-xs) var(--space-md);
+    font-size: 0.8125rem;
+  }
+
+  .mobile-menu-btn {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    padding: var(--space-sm);
+  }
+
+  .mobile-menu-btn span {
+    display: block;
+    width: 20px;
+    height: 2px;
+    background: var(--text-primary);
+    transition: all 0.3s ease;
+  }
+
+  .mobile-menu-btn.active span:nth-child(1) {
+    transform: rotate(45deg) translate(5px, 5px);
+  }
+  .mobile-menu-btn.active span:nth-child(2) {
+    opacity: 0;
+  }
+  .mobile-menu-btn.active span:nth-child(3) {
+    transform: rotate(-45deg) translate(5px, -5px);
+  }
+
+  .mobile-menu {
+    display: none;
+    position: fixed;
+    top: 64px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 99;
+    background: var(--bg-primary);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xl);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+  }
+
+  .mobile-menu.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .mobile-link {
+    font-family: var(--font-mono);
+    font-size: 1.25rem;
+    color: var(--text-secondary);
+    transition: color 0.2s ease;
+  }
+
+  .mobile-link:hover {
+    color: var(--accent-cyan);
+  }
+
+  @media (max-width: 768px) {
+    .navbar-links,
+    .navbar-actions {
+      display: none;
+    }
+
+    .mobile-menu-btn {
+      display: flex;
+    }
+
+    .mobile-menu {
+      display: flex;
+    }
+  }
+</style>

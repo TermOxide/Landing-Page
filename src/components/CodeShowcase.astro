@@ -1,0 +1,285 @@
+---
+
+---
+
+<section id="showcase" class="section showcase">
+  <div class="container">
+    <h2 class="section-title reveal">Write This → Get This</h2>
+    <p class="section-subtitle reveal">
+      Declarative <code>rsx!</code> macros let you describe your UI like React — but
+      compiled, type-safe, and running natively in the terminal.
+    </p>
+
+    <div class="showcase-grid">
+      <div class="showcase-code reveal-left">
+        <div class="code-label">
+          <span class="label-icon">📝</span>
+          Your Code
+        </div>
+        <div class="code-block">
+          <pre><code set:html={`<span class="t-keyword">fn</span> <span class="t-fn">dashboard</span>() -> <span class="t-keyword">impl</span> Component {
+    <span class="t-keyword">let</span> tasks = <span class="t-fn">create_signal</span>(<span class="t-fn">vec!</span>[
+        <span class="t-string">"Setup CI/CD"</span>,
+        <span class="t-string">"Write tests"</span>,
+        <span class="t-string">"Deploy v0.1"</span>,
+    ]);
+
+    <span class="t-macro">rsx!</span> {
+        <span class="t-component">Box</span> <span class="t-attr">direction</span>=<span class="t-string">"column"</span> <span class="t-attr">border</span>=<span class="t-string">"rounded"</span> {
+            <span class="t-component">Text</span> <span class="t-attr">style</span>=<span class="t-string">"bold cyan"</span> {
+                <span class="t-string">"📋 Task Manager"</span>
+            }
+            <span class="t-component">List</span> <span class="t-attr">items</span>={tasks} <span class="t-attr">selectable</span>=<span class="t-keyword">true</span> {
+                |task| <span class="t-macro">rsx!</span> {
+                    <span class="t-component">Checkbox</span> <span class="t-attr">label</span>={task} />
+                }
+            }
+            <span class="t-component">Button</span> <span class="t-attr">style</span>=<span class="t-string">"primary"</span> {
+                <span class="t-string">"+ Add Task"</span>
+            }
+        }
+    }
+}`} /></pre>
+        </div>
+      </div>
+
+      <div class="showcase-arrow reveal">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="40"
+          height="40"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <polyline points="12 5 19 12 12 19"></polyline>
+        </svg>
+      </div>
+
+      <div class="showcase-result reveal-right">
+        <div class="code-label">
+          <span class="label-icon">🖥️</span>
+          Terminal Output
+        </div>
+        <div class="terminal-preview">
+          <div class="terminal-header-mini">
+            <div class="terminal-dots-mini">
+              <span class="dot-mini dot-red-mini"></span>
+              <span class="dot-mini dot-yellow-mini"></span>
+              <span class="dot-mini dot-green-mini"></span>
+            </div>
+          </div>
+          <div class="terminal-ui">
+            <div class="tui-box">
+              <div class="tui-title">📋 Task Manager</div>
+              <div class="tui-list">
+                <div class="tui-item tui-selected">
+                  <span class="tui-checkbox checked">☑</span>
+                  <span>Setup CI/CD</span>
+                </div>
+                <div class="tui-item">
+                  <span class="tui-checkbox">☐</span>
+                  <span>Write tests</span>
+                </div>
+                <div class="tui-item">
+                  <span class="tui-checkbox">☐</span>
+                  <span>Deploy v0.1</span>
+                </div>
+              </div>
+              <div class="tui-button">[ + Add Task ]</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .showcase {
+    background: var(--bg-secondary);
+  }
+
+  .section-subtitle code {
+    color: var(--accent-cyan);
+    background: rgba(0, 212, 170, 0.1);
+    padding: 2px 6px;
+    border-radius: var(--radius-sm);
+  }
+
+  .showcase-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: var(--space-xl);
+    align-items: center;
+  }
+
+  .code-label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: var(--space-md);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .code-block {
+    background: var(--bg-code);
+    border: 1px solid var(--border-medium);
+    border-radius: var(--radius-lg);
+    padding: var(--space-lg);
+    overflow-x: auto;
+  }
+
+  .code-block code {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.7;
+    color: #e2e8f0;
+  }
+
+  /* Syntax highlighting */
+  .t-keyword {
+    color: #c792ea;
+  }
+  .t-fn {
+    color: #82aaff;
+  }
+  .t-macro {
+    color: #89ddff;
+  }
+  .t-component {
+    color: #ffcb6b;
+  }
+  .t-attr {
+    color: #c3e88d;
+  }
+  .t-string {
+    color: #c3e88d;
+  }
+  .t-number {
+    color: #f78c6c;
+  }
+
+  .showcase-arrow {
+    color: var(--accent-cyan);
+    animation: float 3s ease-in-out infinite;
+  }
+
+  /* Terminal UI Preview */
+  .terminal-preview {
+    border: 1px solid var(--border-medium);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: #1a1b26;
+    box-shadow: var(--shadow-card);
+  }
+
+  .terminal-header-mini {
+    padding: var(--space-sm) var(--space-md);
+    background: rgba(255, 255, 255, 0.03);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  .terminal-dots-mini {
+    display: flex;
+    gap: 5px;
+  }
+
+  .dot-mini {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+
+  .dot-red-mini {
+    background: #ff5f56;
+  }
+  .dot-yellow-mini {
+    background: #ffbd2e;
+  }
+  .dot-green-mini {
+    background: #27c93f;
+  }
+
+  .terminal-ui {
+    padding: var(--space-lg);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: #c0caf5;
+  }
+
+  .tui-box {
+    border: 1px solid #3b4261;
+    border-radius: 4px;
+    padding: var(--space-md);
+  }
+
+  .tui-title {
+    color: #7dcfff;
+    font-weight: 700;
+    margin-bottom: var(--space-md);
+    padding-bottom: var(--space-sm);
+    border-bottom: 1px solid #3b4261;
+  }
+
+  .tui-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    margin-bottom: var(--space-md);
+  }
+
+  .tui-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: 2px 4px;
+    border-radius: 2px;
+  }
+
+  .tui-selected {
+    background: rgba(125, 207, 255, 0.1);
+    color: #7dcfff;
+  }
+
+  .tui-checkbox {
+    color: #565f89;
+  }
+
+  .tui-checkbox.checked {
+    color: #9ece6a;
+  }
+
+  .tui-button {
+    display: inline-block;
+    color: #1a1b26;
+    background: #7aa2f7;
+    padding: 2px 8px;
+    border-radius: 2px;
+    font-weight: 600;
+  }
+
+  @media (max-width: 768px) {
+    .showcase-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .showcase-arrow {
+      transform: rotate(90deg);
+      justify-self: center;
+    }
+
+    .code-block code {
+      font-size: 0.6875rem;
+    }
+  }
+</style>

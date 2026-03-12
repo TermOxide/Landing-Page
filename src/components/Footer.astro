@@ -1,0 +1,154 @@
+---
+
+---
+
+<footer class="footer">
+  <div class="container footer-content">
+    <div class="footer-brand">
+      <div class="footer-logo">
+        <img src="/images/logo.svg" alt="TermOxide" width="24" height="24" />
+        <span class="footer-name">TermOxide</span>
+      </div>
+      <p class="footer-tagline">A reactive TUI framework for Rust.</p>
+    </div>
+
+    <div class="footer-links">
+      <div class="footer-column">
+        <h4 class="footer-heading">Project</h4>
+        <a href="#features">Features</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#comparison">Compare</a>
+        <a href="#roadmap">Roadmap</a>
+      </div>
+      <div class="footer-column">
+        <h4 class="footer-heading">Community</h4>
+        <a
+          href="https://github.com/TermOxide/TermOxide"
+          target="_blank"
+          rel="noopener noreferrer">GitHub</a
+        >
+        <a
+          href="https://discord.gg/D48b9sx72v"
+          target="_blank"
+          rel="noopener noreferrer">Discord</a
+        >
+      </div>
+      <div class="footer-column">
+        <h4 class="footer-heading">Legal</h4>
+        <a
+          href="https://github.com/TermOxide/TermOxide/blob/main/LICENSE"
+          target="_blank"
+          rel="noopener noreferrer">License (BSD 2)</a
+        >
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <div class="container">
+      <p class="footer-copy">
+        Made with <span class="heart">❤️</span> by the TermOxide team · © {
+          new Date().getFullYear()
+        }
+      </p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    border-top: 1px solid var(--border-subtle);
+    background: var(--bg-secondary);
+  }
+
+  .footer-content {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3xl);
+    padding: var(--space-3xl) var(--space-lg);
+  }
+
+  .footer-brand {
+    max-width: 280px;
+  }
+
+  .footer-logo {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-sm);
+  }
+
+  .footer-name {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 1rem;
+    background: var(--gradient-accent);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .footer-tagline {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+  }
+
+  .footer-links {
+    display: flex;
+    gap: var(--space-3xl);
+  }
+
+  .footer-column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+  }
+
+  .footer-heading {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-primary);
+    margin-bottom: var(--space-xs);
+  }
+
+  .footer-column a {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    transition: color 0.2s ease;
+  }
+
+  .footer-column a:hover {
+    color: var(--accent-cyan);
+  }
+
+  .footer-bottom {
+    border-top: 1px solid var(--border-subtle);
+    padding: var(--space-md) 0;
+  }
+
+  .footer-copy {
+    text-align: center;
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+  }
+
+  .heart {
+    display: inline;
+  }
+
+  @media (max-width: 768px) {
+    .footer-content {
+      flex-direction: column;
+      gap: var(--space-2xl);
+    }
+
+    .footer-links {
+      flex-wrap: wrap;
+      gap: var(--space-2xl);
+    }
+  }
+</style>

@@ -1,0 +1,170 @@
+---
+const rows = [
+  {
+    aspect: "State Management",
+    ratatui: "Manual — you track everything yourself",
+    termoxide: "Reactive signals with automatic UI updates",
+  },
+  {
+    aspect: "Layout System",
+    ratatui: "Manual Rect splitting and coordinate math",
+    termoxide: "Flexbox via taffy — direction, padding, gap",
+  },
+  {
+    aspect: "Component Reuse",
+    ratatui: "DIY — no built-in component model",
+    termoxide: "ComponentTrait + Props + Context system",
+  },
+  {
+    aspect: "Event Handling",
+    ratatui: "Raw crossterm events, manual routing",
+    termoxide: "Automatic routing by focus & spatial position",
+  },
+  {
+    aspect: "UI Syntax",
+    ratatui: "Imperative — step-by-step operations",
+    termoxide: "Declarative rsx! macros (JSX-like)",
+  },
+  {
+    aspect: "Learning Curve",
+    ratatui: "Steep — low-level terminal knowledge required",
+    termoxide: "Familiar — React/Vue patterns in Rust",
+  },
+];
+---
+
+<section id="comparison" class="section comparison">
+  <div class="container">
+    <h2 class="section-title reveal">TermOxide vs Raw ratatui</h2>
+    <p class="section-subtitle reveal">
+      ratatui is a fantastic rendering library. TermOxide builds on top of it to
+      give you the full framework experience.
+    </p>
+
+    <div class="comparison-table-wrapper reveal">
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Aspect</th>
+            <th>
+              <span class="th-label ratatui-label">ratatui</span>
+            </th>
+            <th>
+              <span class="th-label termoxide-label">TermOxide</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            rows.map((row) => (
+              <tr>
+                <td class="aspect-cell">{row.aspect}</td>
+                <td class="ratatui-cell">{row.ratatui}</td>
+                <td class="termoxide-cell">{row.termoxide}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <p class="comparison-note reveal">
+      <strong>Not a replacement</strong> — TermOxide uses ratatui as its rendering
+      backend. Think of it as the React to ratatui's DOM.
+    </p>
+  </div>
+</section>
+
+<style>
+  .comparison-table-wrapper {
+    overflow-x: auto;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    background: var(--bg-secondary);
+  }
+
+  .comparison-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+
+  .comparison-table thead {
+    background: var(--bg-tertiary);
+  }
+
+  .comparison-table th {
+    padding: var(--space-md) var(--space-lg);
+    text-align: left;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    border-bottom: 1px solid var(--border-medium);
+  }
+
+  .th-label {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+  }
+
+  .ratatui-label {
+    background: rgba(247, 118, 142, 0.15);
+    color: #f7768e;
+  }
+
+  .termoxide-label {
+    background: rgba(0, 212, 170, 0.15);
+    color: var(--accent-cyan);
+  }
+
+  .comparison-table td {
+    padding: var(--space-md) var(--space-lg);
+    border-bottom: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  .comparison-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .comparison-table tbody tr:hover {
+    background: var(--bg-tertiary);
+  }
+
+  .aspect-cell {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+  }
+
+  .termoxide-cell {
+    color: var(--accent-cyan);
+  }
+
+  .comparison-note {
+    text-align: center;
+    margin-top: var(--space-xl);
+    font-size: 0.875rem;
+    color: var(--text-muted);
+  }
+
+  .comparison-note strong {
+    color: var(--text-primary);
+  }
+
+  @media (max-width: 768px) {
+    .comparison-table {
+      font-size: 0.75rem;
+    }
+
+    .comparison-table th,
+    .comparison-table td {
+      padding: var(--space-sm) var(--space-md);
+    }
+  }
+</style>
