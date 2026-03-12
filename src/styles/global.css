@@ -365,6 +365,11 @@ code {
   color: #89ddff;
 }
 
+.cursor {
+  animation: blink 1s step-end infinite;
+  color: var(--accent-cyan);
+}
+
 /* --- Keyframes --- */
 @keyframes blink {
   0%,
