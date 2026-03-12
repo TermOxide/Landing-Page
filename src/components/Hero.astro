@@ -71,24 +71,22 @@
         <span class="terminal-title">termoxide_app</span>
       </div>
       <div class="terminal-body">
-        <pre><code set:html={`<span class="t-keyword">use</span> termoxide::prelude::*;
+        <pre><code set:html={`<span class="t-attr">#[component]</span>
+<span class="t-keyword">fn</span> <span class="t-fn">Counter</span>(initial: <span class="t-keyword">i32</span>) -> <span class="t-keyword">impl</span> Component {
+    <span class="t-keyword">let</span> (count, set_count) = <span class="t-fn">create_signal</span>(initial);
 
-<span class="t-keyword">fn</span> <span class="t-fn">main</span>() {
-    App::<span class="t-fn">new</span>(|| {
-        <span class="t-keyword">let</span> count = <span class="t-fn">create_signal</span>(<span class="t-number">0</span>);
-
-        <span class="t-macro">rsx!</span> {
-            <span class="t-component">Box</span> <span class="t-attr">direction</span>=<span class="t-string">"column"</span> <span class="t-attr">padding</span>=<span class="t-number">2</span> {
-                <span class="t-component">Text</span> <span class="t-attr">style</span>=<span class="t-string">"bold"</span> {
-                    <span class="t-string">"Count: {count}"</span>
-                }
-                <span class="t-component">Button</span> <span class="t-attr">on_click</span>=<span class="t-keyword">move</span> |_| count.<span class="t-fn">set</span>(count.<span class="t-fn">get</span>() + <span class="t-number">1</span>) {
-                    <span class="t-string">"Increment"</span>
-                }
-            }
-        }
-    }).<span class="t-fn">run</span>();
-}<span class="cursor">▋</span>`} /></pre>
+    <span class="t-macro">rsx!</span> {
+        &lt;<span class="t-component">Box</span> <span class="t-attr">style</span>={style!(
+            flex_direction: column,
+            padding: 1,
+        )}&gt;
+            &lt;<span class="t-component">Text</span>&gt;<span class="t-string">"Count: "</span> {count}&lt;/<span class="t-component">Text</span>&gt;
+            &lt;<span class="t-component">Button</span> <span class="t-attr">on_click</span>=<span class="t-keyword">move</span> |_| set_count.<span class="t-fn">update</span>(|n| *n + 1)&gt;
+                <span class="t-string">"Increment"</span>
+            &lt;/<span class="t-component">Button</span>&gt;
+        &lt;/<span class="t-component">Box</span>&gt;
+    }
+}<span class="cursor">█</span>`} /></pre>
       </div>
     </div>
   </div>

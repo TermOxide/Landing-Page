@@ -17,29 +17,45 @@
           Your Code
         </div>
         <div class="code-block">
-          <pre><code set:html={`<span class="t-keyword">fn</span> <span class="t-fn">dashboard</span>() -> <span class="t-keyword">impl</span> Component {
-    <span class="t-keyword">let</span> tasks = <span class="t-fn">create_signal</span>(<span class="t-fn">vec!</span>[
-        <span class="t-string">"Setup CI/CD"</span>,
-        <span class="t-string">"Write tests"</span>,
-        <span class="t-string">"Deploy v0.1"</span>,
-    ]);
+          <pre><code set:html={`<span class="t-attr">#[component]</span>
+<span class="t-keyword">pub</span> <span class="t-keyword">fn</span> <span class="t-fn">dashboard</span>() -> <span class="t-keyword">impl</span> Component {
+  <span class="t-keyword">let</span> tasks = <span class="t-fn">create_signals</span>(<span class="t-fn">vec!</span>[
+    <span class="t-string">"Setup CI/CD"</span>,
+    <span class="t-string">"Write tests"</span>,
+    <span class="t-string">"Deploy v0.1"</span>,
+  ]);
 
-    <span class="t-macro">rsx!</span> {
-        <span class="t-component">Box</span> <span class="t-attr">direction</span>=<span class="t-string">"column"</span> <span class="t-attr">border</span>=<span class="t-string">"rounded"</span> {
-            <span class="t-component">Text</span> <span class="t-attr">style</span>=<span class="t-string">"bold cyan"</span> {
-                <span class="t-string">"📋 Task Manager"</span>
-            }
-            <span class="t-component">List</span> <span class="t-attr">items</span>={tasks} <span class="t-attr">selectable</span>=<span class="t-keyword">true</span> {
-                |task| <span class="t-macro">rsx!</span> {
-                    <span class="t-component">Checkbox</span> <span class="t-attr">label</span>={task} />
-                }
-            }
-            <span class="t-component">Button</span> <span class="t-attr">style</span>=<span class="t-string">"primary"</span> {
-                <span class="t-string">"+ Add Task"</span>
-            }
-        }
-    }
-}`} /></pre>
+  <span class="t-macro">rsx!</span>(
+    &lt;<span class="t-component">Box</span> <span class="t-attr">style</span>={styles.container}&gt;
+      &lt;<span class="t-component">Text</span> <span class="t-attr">style</span>={<span class="t-macro">style!</span>(<span class="t-string">"bold cyan"</span>)}&gt;
+        <span class="t-string">"📋 Task Manager"</span>
+      &lt;/<span class="t-component">Text</span>&gt;
+      &lt;<span class="t-component">List</span> <span class="t-attr">items</span>={tasks} <span class="t-attr">selectable</span>={<span class="t-keyword">true</span>}&gt;
+        {|task| <span class="t-macro">rsx!</span>(&lt;<span class="t-component">Checkbox</span> <span class="t-attr">label</span>={task} /&gt;)}
+      &lt;/<span class="t-component">List</span>&gt;
+      &lt;<span class="t-component">Button</span> <span class="t-attr">style</span>={styles.button.primary} <span class="t-attr">onHover</span>={<span class="t-keyword">style</span>: styles.button.hover}&gt;
+        <span class="t-string">"+ Add Task"</span>
+      &lt;/<span class="t-component">Button</span>&gt;
+    &lt;/<span class="t-component">Box</span>&gt;
+  )
+}
+
+<span class="t-keyword">let</span> styles = StyleSheet::<span class="t-fn">create</span>([
+  container: {
+    <span class="t-attr">flex</span>: <span class="t-number">1</span>,
+    <span class="t-attr">direction</span>: <span class="t-string">"column"</span>,
+    <span class="t-attr">border</span>: <span class="t-string">"rounded"</span>,
+  };
+  button: [
+    primary: {
+      <span class="t-attr">bg</span>: <span class="t-string">"blue"</span>,
+      <span class="t-attr">fg</span>: <span class="t-string">"black"</span>,
+    };
+    hover: {
+      <span class="t-attr">bg</span>: <span class="t-string">"light_blue"</span>,
+    };
+  ];
+]);`} /></pre>
         </div>
       </div>
 
