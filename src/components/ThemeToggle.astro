@@ -49,7 +49,7 @@
   const toggles = document.querySelectorAll(".theme-toggle");
   const html = document.documentElement;
 
-  toggles.forEach(toggle => {
+  toggles.forEach((toggle) => {
     toggle.addEventListener("click", () => {
       const isLight = html.getAttribute("data-theme") === "light";
       const newTheme = isLight ? "dark" : "light";
