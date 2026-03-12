@@ -118,8 +118,8 @@
     height: 600px;
     background: radial-gradient(
       circle,
-      rgba(0, 212, 170, 0.08) 0%,
-      rgba(139, 92, 246, 0.04) 50%,
+      rgba(0, 212, 170, 0.2) 0%,
+      rgba(139, 92, 246, 0.02) 50%,
       transparent 70%
     );
     pointer-events: none;
@@ -210,6 +210,15 @@
 
   :global([data-theme="light"]) .terminal-header {
     background: rgba(0, 0, 0, 0.05);
+  }
+
+  :global([data-theme="light"]) .hero-bg-glow {
+    background: radial-gradient(
+      circle,
+      rgba(0, 212, 170, 0.35) 0%,
+      rgba(139, 92, 246, 0.04) 50%,
+      transparent 70%
+    );
   }
 
   .terminal-dots {
