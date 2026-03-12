@@ -18,6 +18,7 @@ html {
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
 }
 
 body {
@@ -29,6 +30,7 @@ body {
   transition:
     background-color 0.3s ease,
     color 0.3s ease;
+  overflow-x: hidden;
 }
 
 img,
