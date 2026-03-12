@@ -4,7 +4,7 @@
 
 <section id="showcase" class="section showcase">
   <div class="container">
-    <h2 class="section-title reveal">Write This → Get This</h2>
+    <h2 class="section-title reveal">Write This &rarr; Get This</h2>
     <p class="section-subtitle reveal">
       Declarative <code>rsx!</code> macros let you describe your UI like React — but
       compiled, type-safe, and running natively in the terminal.
@@ -287,6 +287,7 @@
   @media (max-width: 768px) {
     .showcase-grid {
       grid-template-columns: 1fr;
+      gap: var(--space-lg);
     }
 
     .showcase-arrow {
@@ -294,8 +295,16 @@
       justify-self: center;
     }
 
+    .code-block {
+      padding: var(--space-md);
+    }
+
     .code-block code {
       font-size: 0.6875rem;
+    }
+
+    .terminal-ui {
+      padding: var(--space-md);
     }
   }
 </style>
