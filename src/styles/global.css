@@ -250,7 +250,10 @@ code {
   cursor: not-allowed;
 }
 
-.tooltip-wrapper[data-tooltip]:hover::after {
+/* Tooltips on Hover and Mobile Tap (Focus) */
+.tooltip-wrapper[data-tooltip]:hover::after,
+.tooltip-wrapper[data-tooltip]:focus-within::after,
+.tooltip-wrapper[data-tooltip]:active::after {
   content: attr(data-tooltip);
   position: absolute;
   top: -35px;
@@ -271,7 +274,9 @@ code {
 }
 
 /* Tooltip Position: Bottom */
-.tooltip-wrapper[data-tooltip-pos="bottom"][data-tooltip]:hover::after {
+.tooltip-wrapper[data-tooltip-pos="bottom"][data-tooltip]:hover::after,
+.tooltip-wrapper[data-tooltip-pos="bottom"][data-tooltip]:focus-within::after,
+.tooltip-wrapper[data-tooltip-pos="bottom"][data-tooltip]:active::after {
   top: calc(100% + 10px);
   bottom: auto;
 }
