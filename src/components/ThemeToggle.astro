@@ -27,27 +27,18 @@
   const toggle = document.getElementById('theme-toggle');
   const html = document.documentElement;
 
-  function getTheme(): string {
-    const stored = localStorage.getItem('theme');
-    if (stored) return stored;
-    return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-  }
-
-  function applyTheme(theme: string) {
-    if (theme === 'light') {
+  toggle?.addEventListener('click', () => {
+    const isLight = html.getAttribute('data-theme') === 'light';
+    const newTheme = isLight ? 'dark' : 'light';
+    
+    if (newTheme === 'light') {
       html.setAttribute('data-theme', 'light');
     } else {
       html.removeAttribute('data-theme');
     }
-    localStorage.setItem('theme', theme);
-  }
-
-  // Apply on load
-  applyTheme(getTheme());
-
-  toggle?.addEventListener('click', () => {
-    const current = getTheme();
-    applyTheme(current === 'dark' ? 'light' : 'dark');
+    
+    // Save user preference
+    localStorage.setItem('theme', newTheme);
   });
 </script>
 
