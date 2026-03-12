@@ -40,10 +40,25 @@
         </svg>
       </a>
       <span class="tooltip-wrapper" data-tooltip="Under Construction">
-        <a href="#" class="btn btn-secondary" onclick="event.preventDefault()" aria-disabled="true">
-          <svg width="16" height="16" viewBox="0 0 16 16" version="1.1" fill="currentColor" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-            <rect width="16" height="16" id="icon-bound" fill="none" />
-            <path d="M5,12h9V0H4C2.9,0,2,0.9,2,2v12c0,1.1,0.9,2,2,2h10v-2H5c-0.6,0-1-0.4-1-1S4.4,12,5,12z M5,2h7v2H5V2z" />
+        <a
+          href="#"
+          class="btn btn-secondary"
+          onclick="event.preventDefault()"
+          aria-disabled="true"
+        >
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            version="1.1"
+            fill="currentColor"
+            xmlns="http://www.w3.org/2000/svg"
+            xmlns:xlink="http://www.w3.org/1999/xlink"
+          >
+            <rect width="16" height="16" id="icon-bound" fill="none"></rect>
+            <path
+              d="M5,12h9V0H4C2.9,0,2,0.9,2,2v12c0,1.1,0.9,2,2,2h10v-2H5c-0.6,0-1-0.4-1-1S4.4,12,5,12z M5,2h7v2H5V2z"
+            ></path>
           </svg>
           Read Docs
         </a>
@@ -168,6 +183,13 @@
     -webkit-text-fill-color: transparent;
   }
 
+  .text-gradient {
+    background: var(--gradient-accent);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
   .hero-subtitle {
     max-width: 600px;
     font-size: 1.125rem;
@@ -265,9 +287,11 @@
     color: #e2e8f0;
   }
 
-
-
   @media (max-width: 768px) {
+    .desktop-only {
+      display: none;
+    }
+
     .hero {
       padding: calc(64px + var(--space-2xl)) 0 var(--space-2xl);
     }
@@ -275,15 +299,30 @@
     .hero-cta {
       flex-direction: column;
       width: 100%;
-      max-width: 300px;
+      max-width: 320px;
+      align-items: stretch;
     }
 
     .hero-cta .btn {
+      width: 100%;
       justify-content: center;
+    }
+
+    .hero-cta .tooltip-wrapper {
+      display: block;
+      width: 100%;
     }
 
     .hero-terminal {
       max-width: 100%;
+    }
+
+    .terminal-body {
+      padding: var(--space-md);
+    }
+
+    .terminal-header {
+      padding: var(--space-sm) var(--space-md);
     }
 
     .terminal-body code {
