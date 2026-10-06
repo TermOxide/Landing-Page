@@ -4,13 +4,13 @@ const phases = [
     label: "Phase 1",
     title: "Reactive Core + Layout",
     description: "Signal system, Flexbox engine, basic rendering",
-    status: "current",
+    status: "completed",
   },
   {
     label: "Phase 2",
     title: "Component System",
     description: "ComponentTrait, rsx! macro, Props, event routing",
-    status: "upcoming",
+    status: "current",
   },
   {
     label: "Phase 3",
@@ -45,8 +45,14 @@ const phases = [
               <span class="timeline-label">{phase.label}</span>
               <h3 class="timeline-title">{phase.title}</h3>
               <p class="timeline-desc">{phase.description}</p>
+              {phase.status === "completed" && (
+                <span class="status-badge status-done">
+                  <span class="status-dot" />
+                  Done
+                </span>
+              )}
               {phase.status === "current" && (
-                <span class="status-badge">
+                <span class="status-badge status-progress">
                   <span class="status-dot" />
                   In Progress
                 </span>
@@ -111,6 +117,17 @@ const phases = [
 <style>
   .roadmap {
     background: var(--bg-secondary);
+    --status-done: #22c55e;
+    --status-done-rgb: 34, 197, 94;
+    --status-progress: #eab308;
+    --status-progress-rgb: 234, 179, 8;
+  }
+
+  :global([data-theme="light"]) .roadmap {
+    --status-done: #16a34a;
+    --status-done-rgb: 22, 163, 74;
+    --status-progress: #ca8a04;
+    --status-progress-rgb: 202, 138, 4;
   }
 
   .timeline {
@@ -149,10 +166,30 @@ const phases = [
     background: var(--bg-primary);
   }
 
+  /* Segment joining a completed phase to the next one (dot center to dot center) */
+  .timeline-item.completed::before {
+    content: "";
+    position: absolute;
+    left: calc(-1 * var(--space-3xl) + 15px);
+    top: 12px;
+    height: 100%;
+    width: 2px;
+    background: linear-gradient(
+      to bottom,
+      var(--status-done),
+      var(--status-progress)
+    );
+  }
+
+  .timeline-item.completed .timeline-dot {
+    border-color: var(--status-done);
+    background: var(--status-done);
+  }
+
   .timeline-item.current .timeline-dot {
-    border-color: var(--accent-cyan);
-    background: var(--accent-cyan);
-    box-shadow: var(--glow-cyan);
+    border-color: var(--status-progress);
+    background: var(--status-progress);
+    box-shadow: 0 0 20px rgba(var(--status-progress-rgb), 0.3);
   }
 
   .timeline-label {
@@ -173,7 +210,7 @@ const phases = [
   }
 
   .timeline-item.current .timeline-title {
-    color: var(--accent-cyan);
+    color: var(--status-progress);
   }
 
   .timeline-desc {
@@ -192,17 +229,39 @@ const phases = [
     font-family: var(--font-mono);
     font-size: 0.6875rem;
     font-weight: 600;
-    background: rgba(0, 212, 170, 0.1);
-    color: var(--accent-cyan);
-    border: 1px solid rgba(0, 212, 170, 0.2);
+  }
+
+  .status-done {
+    background: rgba(var(--status-done-rgb), 0.1);
+    color: var(--status-done);
+    border: 1px solid rgba(var(--status-done-rgb), 0.2);
+  }
+
+  .status-progress {
+    background: rgba(var(--status-progress-rgb), 0.1);
+    color: var(--status-progress);
+    border: 1px solid rgba(var(--status-progress-rgb), 0.2);
   }
 
   .status-dot {
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: var(--accent-cyan);
-    animation: glow-pulse 2s infinite;
+    background: currentColor;
+  }
+
+  .status-progress .status-dot {
+    animation: progress-pulse 2s infinite;
+  }
+
+  @keyframes progress-pulse {
+    0%,
+    100% {
+      box-shadow: 0 0 20px rgba(var(--status-progress-rgb), 0.3);
+    }
+    50% {
+      box-shadow: 0 0 30px rgba(var(--status-progress-rgb), 0.5);
+    }
   }
 
   /* CTA */
