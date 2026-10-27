@@ -1,0 +1,146 @@
+---
+// Hero (section 2): headline, status labels, subline with toggletips, the two
+// calls to action with the Watch path, and the external_app capture.
+// Capture slot depends on D3: external_app now, idle_demo if the team adopts it.
+import darkCapture from "../../assets/captures/external_app-dark.png";
+import lightCapture from "../../assets/captures/external_app-light.png";
+import { links, testsOnTrunk } from "../../data/facts";
+import Label from "../Label.astro";
+import TerminalFrame from "../TerminalFrame.astro";
+import Toggletip from "../Toggletip.astro";
+
+const captureAlt =
+  "Capture of the external_app demo in a terminal, three lines: “external termoxide app”, then “ticks: 40 | key presses: 2 | last key: key none+Char('i')”, then “Controls: any key counts, q or Ctrl-C quits”.";
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <h1 id="hero-title">Terminal interfaces that draw when your state changes, and only then.</h1>
+
+  <ul class="labels" aria-label="Project status">
+    <li><Label tone="planned">Not published yet</Label></li>
+    <li><Label tone="works">{testsOnTrunk} tests on dev/trunk</Label></li>
+    <li><Label tone="review"><code>rsx!</code> in review</Label></li>
+    <li><Label tone="fact">Rust</Label></li>
+    <li><Label tone="fact" href={links.license}>BSD-2-Clause</Label></li>
+  </ul>
+
+  <p class="lede">
+    TermOxide is a reactive <Toggletip
+      definition="Terminal user interface: a program that draws its interface with characters in a terminal.">TUI</Toggletip
+    > framework for Rust. Keep state in <Toggletip
+      definition="Values that remember who read them. When one changes, the code that read it runs again.">signals</Toggletip
+    >: when one changes, TermOxide rebuilds the view and <Toggletip
+      definition="The Rust library TermOxide draws with. It turns widgets into terminal cells.">ratatui</Toggletip
+    > draws it. An idle app draws nothing.
+  </p>
+
+  <div class="actions">
+    <a class="button primary" href={links.repository} aria-describedby="watch-help">Watch the repository</a>
+    <a class="button secondary" href={links.discord}>Join the Discord</a>
+  </div>
+  <p id="watch-help" class="helper">
+    <span class="key">Watch</span> → <span class="key">Custom</span> → <span class="key">Releases</span>, to hear
+    about the first release.
+  </p>
+
+  <TerminalFrame
+    class="capture"
+    title="external_app"
+    light={lightCapture}
+    dark={darkCapture}
+    alt={captureAlt}
+  />
+</section>
+
+<style>
+  .hero {
+    padding-top: clamp(2.5rem, 6vw, 4.5rem);
+  }
+
+  h1 {
+    max-width: 18em;
+    margin: 0;
+    font-size: var(--step-display);
+    font-weight: 600;
+    line-height: 1.06;
+    letter-spacing: -0.022em;
+    text-wrap: balance;
+  }
+
+  /* One row of separate labels under the headline (D4), wrapping when narrow. */
+  .labels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: var(--space-5) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .lede {
+    max-width: var(--measure);
+    margin: var(--space-5) 0 0;
+    font-size: var(--step-lede);
+    line-height: 1.55;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-6);
+  }
+
+  /* Buttons (3.2): links styled as buttons, at least 44 px high. */
+  .button {
+    display: inline-block;
+    padding: var(--space-3) 1.25rem;
+    border: var(--border-exists);
+    font-size: var(--step-action);
+    font-weight: 500;
+    line-height: 1.4;
+    text-decoration: none;
+  }
+
+  .primary {
+    background: var(--fg);
+    color: var(--on-fill);
+  }
+
+  .primary:hover {
+    text-decoration: underline;
+  }
+
+  .secondary:hover {
+    background: var(--fg);
+    color: var(--on-fill);
+  }
+
+  .helper {
+    margin: 0.875rem 0 0;
+    color: var(--muted);
+    font-size: var(--step-small);
+    line-height: 1.9;
+  }
+
+  /* Key chip (3.3): a word of GitHub's interface, not a control of this page. */
+  .key {
+    display: inline-block;
+    padding: 0 0.375rem;
+    border: 1px solid var(--muted);
+    color: var(--fg);
+    font-weight: 500;
+    line-height: 1.45;
+  }
+
+  .hero :global(.capture) {
+    margin-top: clamp(2.75rem, 5vw, 3.5rem);
+  }
+
+  @media (max-width: 47.99rem) {
+    .button {
+      flex: 1 1 100%;
+      text-align: center;
+    }
+  }
+</style>

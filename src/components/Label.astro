@@ -1,0 +1,59 @@
+---
+// Status label (3.4). The same styles mark the hero row, the tabs and the
+// Status groups, so a visitor learns the code once:
+// - works: filled, exists and can be used
+// - review: amber, in review
+// - planned: dashed, does not exist yet
+// - fact: grey solid border, a plain fact (E7)
+interface Props {
+  tone: "works" | "review" | "planned" | "fact";
+  href?: string;
+  class?: string;
+}
+
+const { tone, href, class: className } = Astro.props;
+const Tag = href ? "a" : "span";
+---
+
+<Tag class:list={["label", tone, className]} href={href}><slot /></Tag>
+
+<style>
+  .label {
+    display: inline-block;
+    padding: 0.4375rem 0.875rem;
+    border: 1px solid transparent;
+    font-size: var(--step-small);
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  a.label {
+    text-decoration: none;
+  }
+
+  a.label:hover {
+    text-decoration: underline;
+  }
+
+  .works {
+    border-color: var(--fg);
+    background: var(--fg);
+    color: var(--on-fill);
+  }
+
+  .review {
+    border-color: var(--review);
+    background: var(--review);
+    color: var(--on-review);
+  }
+
+  .planned {
+    border: var(--border-planned);
+    color: var(--muted);
+  }
+
+  .fact {
+    border-color: var(--muted);
+    color: var(--fg);
+  }
+</style>
