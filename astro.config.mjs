@@ -18,6 +18,21 @@ export default defineConfig({
       styles: ["normal"],
       fallbacks: ["sans-serif"],
     },
+    // Google's named subsets leave out the right arrow (U+2192) used in the
+    // Watch path and the pipeline, although Fira Sans draws it.
+    {
+      name: "Fira Sans",
+      cssVariable: "--font-sans",
+      provider: fontProviders.google(),
+      weights: [400],
+      styles: ["normal"],
+      fallbacks: ["sans-serif"],
+      options: {
+        experimental: {
+          glyphs: ["→"],
+        },
+      },
+    },
     {
       name: "Fira Mono",
       cssVariable: "--font-mono",
