@@ -1,0 +1,59 @@
+/*
+ * Design tokens, from organization/redesign/04-design-system.md, section 2.
+ * --font-sans and --font-mono are defined by Astro's <Font /> (astro.config.mjs).
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* Colour (2.1). Amber means "in review" and nothing else. */
+  --bg: #f6f6f3;
+  --fg: #1b1d21;
+  --muted: #616368;
+  --rule: var(--fg);
+  --surface: #e9e9e3;
+  --review: #e8a33d;
+  --on-review: #1b1d21;
+  --on-fill: #f6f6f3;
+  --focus: #2350c4;
+
+  /* Type steps (2.2): size, line height. */
+  --step-display: clamp(2.125rem, 1rem + 3.5vw, 4rem);
+  --step-h2: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem);
+  --step-lede: clamp(1.125rem, 1rem + 0.35vw, 1.3125rem);
+  --step-intro: 1.125rem;
+  --step-body: 1rem;
+  --step-action: 1.0625rem;
+  --step-small: 0.9375rem;
+  --step-code: 0.875rem;
+  --step-tag: 0.8125rem;
+
+  /* Space and layout (2.3). */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2.25rem;
+  --space-section: clamp(4.5rem, 9vw, 8rem);
+  --gutter: clamp(1rem, 4vw, 3.5rem);
+  --measure: 36em;
+  --container: 80.5rem;
+
+  /* Borders (2.4): solid exists, dashed does not exist yet, double is a real capture. */
+  --border-exists: 1px solid var(--fg);
+  --border-planned: 1px dashed var(--muted);
+  --border-capture: 4px double var(--fg);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #25272b;
+    --fg: #e6e6e0;
+    --muted: #a3a5aa;
+    --rule: #8d9096;
+    --surface: #1f2125;
+    --on-fill: #1b1d21;
+    --focus: #8eb0ff;
+  }
+}
