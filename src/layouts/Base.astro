@@ -13,6 +13,10 @@ const {
   title = "TermOxide",
   description = "TermOxide is a reactive TUI framework for Rust. Keep state in signals: when one changes, TermOxide rebuilds the view and ratatui draws it. An idle app draws nothing.",
 } = Astro.props;
+
+// Link previews and search engines need absolute URLs on the production domain.
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const ogImageURL = new URL("/images/og-image.png", Astro.site);
 ---
 
 <!doctype html>
@@ -23,13 +27,14 @@ const {
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="generator" content={Astro.generator} />
+    <link rel="canonical" href={canonicalURL} />
 
     <!-- Link previews in chats and social networks. -->
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://termoxide.dev" />
-    <meta property="og:image" content="/images/og-image.png" />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:image" content={ogImageURL} />
     <meta name="twitter:card" content="summary_large_image" />
 
     <link rel="icon" type="image/svg+xml" href="/images/logo.svg" />
