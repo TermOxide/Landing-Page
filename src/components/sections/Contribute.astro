@@ -1,0 +1,20 @@
+---
+// Contribute (section 8): where the code, the issues, the chat and the
+// license are. There is no CONTRIBUTING.md on dev/trunk yet (checked
+// 2026-10-25), so none is linked.
+import { links } from "../../data/facts";
+import DefinitionList from "../DefinitionList.astro";
+
+const places = [
+  { term: "Repository", definition: "github.com/TermOxide/TermOxide/tree/dev/trunk", href: links.trunk },
+  { term: "Issues", definition: "Open issues", href: links.issues },
+  { term: "Discord", definition: "discord.gg/zASww5YfSG", href: links.discord },
+  { term: "License", definition: "BSD-2-Clause", href: links.license },
+];
+---
+
+<section class="contribute" aria-labelledby="contribute-title">
+  <h2 id="contribute-title">Contribute</h2>
+  <p class="intro">The code lives on <code>dev/trunk</code>. Questions and ideas go to Discord.</p>
+  <DefinitionList items={places} />
+</section>

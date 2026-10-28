@@ -6,6 +6,7 @@ export const links = {
   repository: "https://github.com/TermOxide/TermOxide",
   trunk: "https://github.com/TermOxide/TermOxide/tree/dev/trunk",
   license: "https://github.com/TermOxide/TermOxide/blob/dev/trunk/LICENSE",
+  issues: "https://github.com/TermOxide/TermOxide/issues",
   discord: "https://discord.gg/zASww5YfSG",
   // The main loop that redraws on a signal change (merged 2026-09-09).
   mainLoop: "https://github.com/TermOxide/TermOxide/pull/173",
