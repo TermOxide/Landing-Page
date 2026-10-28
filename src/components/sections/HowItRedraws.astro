@@ -1,0 +1,119 @@
+---
+// How it redraws (section 4): the pipeline from a signal change to the
+// terminal, and the honest note on what is rebuilt.
+// Never claim that only what changed is redrawn: the framework rebuilds the
+// whole view, and only ratatui's diff saves cells.
+// Proof depends on D3: a link to PR #173 now, the idle_demo frame counter if
+// the team adopts it.
+import { links } from "../../data/facts";
+
+const steps = [
+  { label: "signal.set(..)", code: true },
+  { label: "effect runs", code: false },
+  { label: "build_view(viewport)", code: true },
+  { label: "ratatui frame", code: false },
+  { label: "terminal", code: false },
+];
+---
+
+<section class="redraws" aria-labelledby="redraws-title">
+  <h2 id="redraws-title">How it redraws</h2>
+  <p class="intro">A signal change starts one frame. Between changes, the app waits and draws nothing.</p>
+
+  <ol class="pipeline">
+    {
+      steps.map((step, index) => (
+        <li>
+          <span class="step">{step.code ? <code>{step.label}</code> : step.label}</span>
+          {index < steps.length - 1 && (
+            <span class="arrow" aria-hidden="true">
+              →
+            </span>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+
+  <p class="note">
+    TermOxide rebuilds the whole view on each change. ratatui then compares the new frame with the previous one and
+    writes only the cells that differ.
+  </p>
+  <p class="proof">The main loop that draws this way came in <a href={links.mainLoop}>pull request #173</a>.</p>
+</section>
+
+<style>
+  /* Pipeline diagram (3.10): a column below 48rem, a row from 48rem. */
+  .pipeline {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: var(--space-6) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+  }
+
+  .step {
+    padding: var(--space-3) var(--space-4);
+    border: var(--border-exists);
+    font-family: var(--font-mono);
+    font-size: var(--step-code);
+    line-height: 1.5;
+  }
+
+  .step code {
+    font-size: inherit;
+  }
+
+  /* The arrow is the Fira Sans "→" (weight 400, loaded on its own), turned
+     down when the steps stack. */
+  .arrow {
+    margin-left: var(--space-4);
+    font-family: var(--font-sans);
+    font-weight: 400;
+    line-height: 1;
+    transform: rotate(90deg);
+  }
+
+  .note,
+  .proof {
+    max-width: var(--measure);
+    margin: var(--space-6) 0 0;
+  }
+
+  .proof {
+    margin-top: var(--space-3);
+    color: var(--muted);
+    font-size: var(--step-small);
+  }
+
+  .proof a {
+    color: var(--fg);
+  }
+
+  @media (min-width: 48rem) {
+    .pipeline {
+      flex-flow: row wrap;
+      align-items: center;
+      gap: var(--space-3) 0;
+    }
+
+    li {
+      flex-direction: row;
+      align-items: center;
+      gap: 0;
+    }
+
+    .arrow {
+      margin: 0 var(--space-4);
+      transform: none;
+    }
+  }
+</style>
