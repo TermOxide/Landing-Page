@@ -1,0 +1,27 @@
+---
+// Status (section 6): what works today, what is in review and what is
+// planned, as three trees. The items live in src/data/status.ts.
+import { status } from "../../data/status";
+import StatusTree from "../StatusTree.astro";
+---
+
+<section id="status" class="status" aria-labelledby="status-title">
+  <h2 id="status-title">Status</h2>
+  <p class="intro">
+    What runs today, what is in review, and what is planned. Work that exists links to its pull request or source.
+  </p>
+
+  <div class="groups">
+    {status.map((group) => <StatusTree group={group} />)}
+  </div>
+</section>
+
+<style>
+  .groups {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    max-width: 64rem;
+    margin-top: 2.5rem;
+  }
+</style>

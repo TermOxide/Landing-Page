@@ -1,0 +1,120 @@
+---
+// Status tree (3.11): a group title drawn as a label, its items hanging from a
+// line with ticks, like `tree` output. Solid lines for work that exists,
+// dashed for planned work. Existing items link to their PR or source.
+import type { StatusGroup } from "../data/status";
+import Label from "./Label.astro";
+
+interface Props {
+  group: StatusGroup;
+}
+
+const { group } = Astro.props;
+const titleId = `status-${group.id}`;
+
+// Backticks mark code: odd parts of the split are code.
+const parts = (text: string) => text.split("`").map((part, index) => ({ part, code: index % 2 === 1 }));
+---
+
+<div class:list={["group", group.tone]}>
+  <h3 id={titleId}><Label tone={group.tone}>{group.title}</Label></h3>
+  <ul aria-labelledby={titleId}>
+    {
+      group.items.map((item) => {
+        const text = parts(item.text).map(({ part, code }) => (code ? <code>{part}</code> : part));
+        return (
+          <li>
+            {item.href ? (
+              <a class="row" href={item.href}>
+                <span>{text}</span>
+                <span class="where">{item.where}</span>
+              </a>
+            ) : (
+              <div class="row">{text}</div>
+            )}
+          </li>
+        );
+      })
+    }
+  </ul>
+</div>
+
+<style>
+  h3 {
+    margin: 0;
+    font-size: var(--step-body);
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  ul {
+    margin: 0 0 0 0.875rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    --line: var(--border-exists);
+    --tick-top: 1.45rem;
+    position: relative;
+    padding-left: 1.75rem;
+  }
+
+  .planned li {
+    --line: var(--border-planned);
+  }
+
+  /* The vertical line, stopped at the tick on the last item like "└─". */
+  li::before {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    border-left: var(--line);
+    content: "";
+  }
+
+  li:last-child::before {
+    bottom: auto;
+    height: var(--tick-top);
+  }
+
+  li::after {
+    position: absolute;
+    top: var(--tick-top);
+    left: 0;
+    width: 1.25rem;
+    border-top: var(--line);
+    content: "";
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.125rem 2rem;
+    padding: 0.625rem var(--space-3);
+    font-size: var(--step-action);
+    line-height: 1.55;
+  }
+
+  a.row {
+    text-decoration: none;
+  }
+
+  a.row:hover {
+    background: var(--fg);
+    color: var(--on-fill);
+  }
+
+  .planned .row {
+    color: var(--muted);
+  }
+
+  .where {
+    font-family: var(--font-mono);
+    font-size: var(--step-tag);
+    opacity: 0.75;
+  }
+</style>
