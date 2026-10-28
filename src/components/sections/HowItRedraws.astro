@@ -43,7 +43,9 @@ const steps = [
 </section>
 
 <style>
-  /* Pipeline diagram (3.10): a column below 48rem, a row from 48rem. */
+  /* Pipeline diagram (3.10): a column below 64rem, a row from 64rem. The five
+     steps need about 57rem in a row, so at the page's 48rem breakpoint they
+     would wrap and leave an arrow at the end of the first line. */
   .pipeline {
     display: flex;
     flex-direction: column;
@@ -98,7 +100,7 @@ const steps = [
     color: var(--fg);
   }
 
-  @media (min-width: 48rem) {
+  @media (min-width: 64rem) {
     .pipeline {
       flex-flow: row wrap;
       align-items: center;
