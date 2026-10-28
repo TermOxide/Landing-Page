@@ -10,10 +10,13 @@ interface Props {
   light: ImageMetadata;
   dark: ImageMetadata;
   alt: string;
+  // The hero capture is the largest element of the first screen: fetched
+  // first. Other captures wait until they come near the screen.
+  priority?: boolean;
   class?: string;
 }
 
-const { title, light, dark, alt, class: className } = Astro.props;
+const { title, light, dark, alt, priority = false, class: className } = Astro.props;
 ---
 
 <figure class:list={["frame", className]}>
@@ -21,7 +24,14 @@ const { title, light, dark, alt, class: className } = Astro.props;
   <div class="scroller" data-scroll-label={`${title} capture`}>
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset={dark.src} />
-      <img src={light.src} width={light.width} height={light.height} alt={alt} />
+      <img
+        src={light.src}
+        width={light.width}
+        height={light.height}
+        alt={alt}
+        loading={priority ? "eager" : "lazy"}
+        fetchpriority={priority ? "high" : "auto"}
+      />
     </picture>
   </div>
 </figure>
