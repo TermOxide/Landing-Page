@@ -87,6 +87,28 @@ const ogImageURL = new URL("/images/og-image.png", Astro.site);
         </ul>
       </footer>
     </div>
+    <script>
+      // A box that scrolls sideways (captures, code, commands) becomes a named,
+      // focusable region while it overflows, so the arrow keys can scroll it in
+      // every browser. When it fits, it stays out of the Tab order.
+      const sync = (box: HTMLElement) => {
+        if (box.scrollWidth > box.clientWidth) {
+          box.tabIndex = 0;
+          box.setAttribute("role", "region");
+          box.setAttribute("aria-label", box.dataset.scrollLabel ?? "");
+        } else {
+          box.removeAttribute("tabindex");
+          box.removeAttribute("role");
+          box.removeAttribute("aria-label");
+        }
+      };
+
+      const boxes = document.querySelectorAll<HTMLElement>("[data-scroll-label]");
+      const observer = new ResizeObserver((entries) => entries.forEach((entry) => sync(entry.target as HTMLElement)));
+      boxes.forEach((box) => observer.observe(box));
+      // Web fonts change the width of the content, not of the box.
+      document.fonts.ready.then(() => boxes.forEach(sync));
+    </script>
   </body>
 </html>
 

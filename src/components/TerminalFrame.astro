@@ -18,7 +18,7 @@ const { title, light, dark, alt, class: className } = Astro.props;
 
 <figure class:list={["frame", className]}>
   <figcaption>{title}</figcaption>
-  <div class="scroller">
+  <div class="scroller" data-scroll-label={`${title} capture`}>
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset={dark.src} />
       <img src={light.src} width={light.width} height={light.height} alt={alt} />

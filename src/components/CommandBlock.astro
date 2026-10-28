@@ -50,7 +50,7 @@ const { lines, class: className } = Astro.props;
 </script>
 
 <div class:list={["command", className]}>
-  <pre><code>{lines.map((line, i) => <Fragment><span class="prompt" aria-hidden="true">$ </span>{line}{i < lines.length - 1 && "\n"}</Fragment>)}</code></pre>
+  <pre data-scroll-label="Commands"><code>{lines.map((line, i) => <Fragment><span class="prompt" aria-hidden="true">$ </span>{line}{i < lines.length - 1 && "\n"}</Fragment>)}</code></pre>
   <div class="controls">
     <button type="button" class="copy" aria-label="Copy the commands" data-copy={lines.join("\n")} hidden>Copy</button>
     <slot />

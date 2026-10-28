@@ -6,6 +6,9 @@
 // at weight 500, comments in --muted.
 interface Props {
   source: string;
+  // Path of the source in the framework repository, read out as the name of
+  // the box when it scrolls sideways.
+  file: string;
   from: number;
   to: number;
   // [first, last] line numbers. A fold's first line is its summary.
@@ -14,7 +17,7 @@ interface Props {
   class?: string;
 }
 
-const { source, from, to, folds = [], highlight, class: className } = Astro.props;
+const { source, file, from, to, folds = [], highlight, class: className } = Astro.props;
 
 const lines = source.split("\n");
 const numberWidth = String(to).length;
@@ -94,7 +97,11 @@ for (let number = from; number <= to; number++) {
 flush();
 ---
 
-<div class:list={["code", className]} style={`--number-width: ${numberWidth}ch`}>
+<div
+  class:list={["code", className]}
+  style={`--number-width: ${numberWidth}ch`}
+  data-scroll-label={`${file}, lines ${from} to ${to}`}
+>
   <div class="lines">
     {
       segments.map((segment) =>
