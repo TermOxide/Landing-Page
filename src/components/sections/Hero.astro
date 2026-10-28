@@ -5,10 +5,14 @@
 import darkCapture from "../../assets/captures/external_app-dark.png";
 import lightCapture from "../../assets/captures/external_app-light.png";
 import { externalAppStillAlt } from "../../data/captures";
-import { links, testsOnTrunk } from "../../data/facts";
+import { linkAttributes, links, testsOnTrunk } from "../../data/facts";
 import Label from "../Label.astro";
 import TerminalFrame from "../TerminalFrame.astro";
 import Toggletip from "../Toggletip.astro";
+
+// The Watch button is described twice: by the Watch path below it, and by the
+// new-tab note.
+const watchAttributes = { ...linkAttributes(links.repository), "aria-describedby": "watch-help new-tab" };
 ---
 
 <section class="hero" aria-labelledby="hero-title">
@@ -33,8 +37,8 @@ import Toggletip from "../Toggletip.astro";
   </p>
 
   <div class="actions">
-    <a class="button primary" href={links.repository} aria-describedby="watch-help">Watch the repository</a>
-    <a class="button secondary" href={links.discord}>Join the Discord</a>
+    <a class="button primary" href={links.repository} {...watchAttributes}>Watch the repository</a>
+    <a class="button secondary" href={links.discord} {...linkAttributes(links.discord)}>Join the Discord</a>
   </div>
   <p id="watch-help" class="helper">
     <span class="key">Watch</span> → <span class="key">Custom</span> → <span class="key">Releases</span>, to hear

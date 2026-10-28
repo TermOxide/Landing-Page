@@ -16,6 +16,11 @@ export const links = {
   rsxDemo: "https://github.com/TermOxide/TermOxide/pull/206",
 };
 
+// A link that leaves the page opens in a new tab. Screen readers hear so from
+// the hidden "new-tab" note in Base.astro.
+export const linkAttributes = (href: string) =>
+  href.startsWith("http") ? { target: "_blank", rel: "noopener", "aria-describedby": "new-tab" } : {};
+
 // Main navigation. Docs and Blog go here, between Status and GitHub, once
 // they exist (docs.termoxide.dev did not resolve on 2026-10-25).
 export const nav = [

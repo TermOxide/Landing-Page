@@ -13,7 +13,7 @@ import lightStill from "../../assets/captures/external_app-light.png";
 import { externalAppRecordingAlt, externalAppStillAlt } from "../../data/captures";
 import builderSource from "../../data/code/external_app.rs?raw";
 import rsxSource from "../../data/code/external_app_rsx.rs?raw";
-import { links } from "../../data/facts";
+import { linkAttributes, links } from "../../data/facts";
 import CodeBlock from "../CodeBlock.astro";
 import CodeTabs from "../CodeTabs.astro";
 import CommandBlock from "../CommandBlock.astro";
@@ -91,8 +91,9 @@ const darkStillImage = await getImage({ src: darkStill, format: "webp" });
     <Fragment slot="rsx">
       <CodeBlock source={rsxSource} file="demos/external_app_rsx/src/main.rs" from={114} to={161} />
       <p class="source">
-        From the <code>external_app_rsx</code> demo in <a href={links.rsxDemo}>pull request #206</a>, still in
-        review.
+        From the <code>external_app_rsx</code> demo in <a href={links.rsxDemo} {...linkAttributes(links.rsxDemo)}
+          >pull request #206</a
+        >, still in review.
       </p>
     </Fragment>
   </CodeTabs>

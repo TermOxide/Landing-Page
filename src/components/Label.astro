@@ -6,6 +6,8 @@
 // - planned: dashed, does not exist yet
 // - fact: grey solid border, a plain fact (E7)
 // Size "tag" is the smaller label set inside a tab.
+import { linkAttributes } from "../data/facts";
+
 interface Props {
   tone: "works" | "review" | "planned" | "fact";
   size?: "small" | "tag";
@@ -17,7 +19,7 @@ const { tone, size = "small", href, class: className } = Astro.props;
 const Tag = href ? "a" : "span";
 ---
 
-<Tag class:list={["label", tone, size, className]} href={href}><slot /></Tag>
+<Tag class:list={["label", tone, size, className]} href={href} {...(href && linkAttributes(href))}><slot /></Tag>
 
 <style>
   .label {

@@ -5,7 +5,7 @@
 // whole view, and only ratatui's diff saves cells.
 // Proof depends on D3: a link to PR #173 now, the idle_demo frame counter if
 // the team adopts it.
-import { links } from "../../data/facts";
+import { linkAttributes, links } from "../../data/facts";
 
 const steps = [
   { label: "signal.set(..)", code: true },
@@ -39,7 +39,11 @@ const steps = [
     TermOxide rebuilds the whole view on each change. ratatui then compares the new frame with the previous one and
     writes only the cells that differ.
   </p>
-  <p class="proof">The main loop that draws this way came in <a href={links.mainLoop}>pull request #173</a>.</p>
+  <p class="proof">
+    The main loop that draws this way came in <a href={links.mainLoop} {...linkAttributes(links.mainLoop)}
+      >pull request #173</a
+    >.
+  </p>
 </section>
 
 <style>

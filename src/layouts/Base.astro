@@ -1,7 +1,7 @@
 ---
 import { Font } from "astro:assets";
 import Logo from "../components/Logo.astro";
-import { links, nav } from "../data/facts";
+import { linkAttributes, links, nav } from "../data/facts";
 import "../styles/tokens.css";
 
 interface Props {
@@ -63,7 +63,7 @@ const ogImageURL = new URL("/images/og-image.png", Astro.site);
             {
               nav.map((item) => (
                 <li>
-                  <a href={item.href}>{item.label}</a>
+                  <a href={item.href} {...linkAttributes(item.href)}>{item.label}</a>
                 </li>
               ))
             }
@@ -81,12 +81,13 @@ const ogImageURL = new URL("/images/og-image.png", Astro.site);
           TermOxide
         </span>
         <ul>
-          <li><a href={links.license}>BSD-2-Clause license</a></li>
-          <li><a href={links.repository}>GitHub</a></li>
-          <li><a href={links.discord}>Discord</a></li>
+          <li><a href={links.license} {...linkAttributes(links.license)}>BSD-2-Clause license</a></li>
+          <li><a href={links.repository} {...linkAttributes(links.repository)}>GitHub</a></li>
+          <li><a href={links.discord} {...linkAttributes(links.discord)}>Discord</a></li>
         </ul>
       </footer>
     </div>
+    <span id="new-tab" hidden>Opens in a new tab</span>
     <script>
       // A box that scrolls sideways (captures, code, commands) becomes a named,
       // focusable region while it overflows, so the arrow keys can scroll it in
