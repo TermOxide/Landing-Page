@@ -7,6 +7,11 @@ import sitemap from "@astrojs/sitemap";
 export default defineConfig({
   site: "https://termoxide.dev",
   integrations: [sitemap()],
+  // The page has one small stylesheet: inside the HTML it no longer delays the
+  // first paint with a request of its own.
+  build: {
+    inlineStylesheets: "always",
+  },
   // Downloaded at build time and served from the site itself, so visitors
   // never send a request to Google.
   fonts: [
