@@ -12,6 +12,16 @@ export default defineConfig({
   build: {
     inlineStylesheets: "always",
   },
+  // Captures are terminal text: lossless WebP keeps every glyph sharp and is
+  // about a third lighter than the PNG.
+  image: {
+    service: {
+      entrypoint: "astro/assets/services/sharp",
+      config: {
+        webp: { lossless: true, effort: 6 },
+      },
+    },
+  },
   // Downloaded at build time and served from the site itself, so visitors
   // never send a request to Google.
   fonts: [
