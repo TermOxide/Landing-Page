@@ -1,0 +1,121 @@
+---
+// Command block (3.8): shell lines after a "$ " prompt that is hidden from
+// screen readers and from selection, so a manual copy gives runnable lines.
+// The Copy button copies the lines without prompts and says "Copied" for 2 s;
+// if the clipboard is refused it selects the lines and says "Press Ctrl+C".
+// Without JavaScript the button stays hidden. Other buttons can go in the
+// default slot, next to Copy, and take the same look.
+interface Props {
+  lines: string[];
+  class?: string;
+}
+
+const { lines, class: className } = Astro.props;
+---
+
+<script>
+  function setUp(block: HTMLElement) {
+    const button = block.querySelector<HTMLButtonElement>(".copy");
+    const code = block.querySelector("code");
+    const status = block.querySelector(".copy-status");
+    if (!button || !code || !status) return;
+
+    let reset: number | undefined;
+    const show = (label: string, message: string) => {
+      button.textContent = label;
+      status.textContent = message;
+      window.clearTimeout(reset);
+    };
+
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy ?? "");
+        show("Copied", "Commands copied.");
+        reset = window.setTimeout(() => show("Copy", ""), 2000);
+      } catch {
+        // The prompts cannot be selected, so a manual copy skips them too.
+        window.getSelection()?.selectAllChildren(code);
+        show("Press Ctrl+C", "Commands selected. Press Ctrl+C to copy them.");
+      }
+    });
+
+    button.addEventListener("blur", () => {
+      if (button.textContent === "Press Ctrl+C") show("Copy", "");
+    });
+
+    button.hidden = false;
+  }
+
+  document.querySelectorAll<HTMLElement>(".command").forEach(setUp);
+</script>
+
+<div class:list={["command", className]}>
+  <pre><code>{lines.map((line, i) => <Fragment><span class="prompt" aria-hidden="true">$ </span>{line}{i < lines.length - 1 && "\n"}</Fragment>)}</code></pre>
+  <div class="controls">
+    <button type="button" class="copy" aria-label="Copy the commands" data-copy={lines.join("\n")} hidden>Copy</button>
+    <slot />
+  </div>
+  <span class="copy-status" role="status"></span>
+</div>
+
+<style>
+  .command {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+    padding: 0.625rem var(--space-4);
+  }
+
+  pre {
+    flex: 1 1 20rem;
+    min-width: 0;
+    margin: 0;
+    overflow-x: auto;
+    font-size: var(--step-code);
+    line-height: 1.6;
+    scrollbar-color: var(--muted) var(--bg);
+  }
+
+  .prompt {
+    color: var(--muted);
+    user-select: none;
+  }
+
+  .controls {
+    display: flex;
+    gap: var(--space-2);
+  }
+
+  .controls :global(button) {
+    margin: 0;
+    padding: var(--space-1) var(--space-3);
+    border: var(--border-exists);
+    background: transparent;
+    color: var(--fg);
+    font: inherit;
+    font-size: var(--step-code);
+    font-weight: 500;
+    line-height: 1.5;
+    cursor: pointer;
+  }
+
+  .controls :global(button:hover) {
+    background: var(--fg);
+    color: var(--on-fill);
+  }
+
+  .controls :global(button[hidden]) {
+    display: none;
+  }
+
+  .copy-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>

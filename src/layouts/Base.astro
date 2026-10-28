@@ -121,6 +121,28 @@ const {
   :not(pre) > code {
     font-size: 0.92em;
   }
+
+  /* Sections after the hero: space above, never a line (2.4). "~" because
+     component scripts are rendered between sections. */
+  main > section ~ section {
+    padding-top: var(--space-section);
+  }
+
+  /* Section titles and the intro under them (2.2). */
+  h2 {
+    margin: 0;
+    font-size: var(--step-h2);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+  }
+
+  .intro {
+    max-width: var(--measure);
+    margin: 0.875rem 0 0;
+    font-size: var(--step-intro);
+    line-height: 1.5;
+  }
 </style>
 
 <style>

@@ -4,13 +4,11 @@
 // Capture slot depends on D3: external_app now, idle_demo if the team adopts it.
 import darkCapture from "../../assets/captures/external_app-dark.png";
 import lightCapture from "../../assets/captures/external_app-light.png";
+import { externalAppStillAlt } from "../../data/captures";
 import { links, testsOnTrunk } from "../../data/facts";
 import Label from "../Label.astro";
 import TerminalFrame from "../TerminalFrame.astro";
 import Toggletip from "../Toggletip.astro";
-
-const captureAlt =
-  "Capture of the external_app demo in a terminal, three lines: “external termoxide app”, then “ticks: 40 | key presses: 2 | last key: key none+Char('i')”, then “Controls: any key counts, q or Ctrl-C quits”.";
 ---
 
 <section class="hero" aria-labelledby="hero-title">
@@ -48,7 +46,7 @@ const captureAlt =
     title="external_app"
     light={lightCapture}
     dark={darkCapture}
-    alt={captureAlt}
+    alt={externalAppStillAlt}
   />
 </section>
 

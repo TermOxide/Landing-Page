@@ -7,6 +7,8 @@ export const links = {
   trunk: "https://github.com/TermOxide/TermOxide/tree/dev/trunk",
   license: "https://github.com/TermOxide/TermOxide/blob/dev/trunk/LICENSE",
   discord: "https://discord.gg/zASww5YfSG",
+  // The external_app_rsx demo, whose rsx! code the Write this section shows.
+  rsxDemo: "https://github.com/TermOxide/TermOxide/pull/206",
 };
 
 // Main navigation. Docs and Blog go here, between Status and GitHub, once

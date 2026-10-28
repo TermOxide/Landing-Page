@@ -5,17 +5,19 @@
 // - review: amber, in review
 // - planned: dashed, does not exist yet
 // - fact: grey solid border, a plain fact (E7)
+// Size "tag" is the smaller label set inside a tab.
 interface Props {
   tone: "works" | "review" | "planned" | "fact";
+  size?: "small" | "tag";
   href?: string;
   class?: string;
 }
 
-const { tone, href, class: className } = Astro.props;
+const { tone, size = "small", href, class: className } = Astro.props;
 const Tag = href ? "a" : "span";
 ---
 
-<Tag class:list={["label", tone, className]} href={href}><slot /></Tag>
+<Tag class:list={["label", tone, size, className]} href={href}><slot /></Tag>
 
 <style>
   .label {
@@ -25,6 +27,12 @@ const Tag = href ? "a" : "span";
     font-size: var(--step-small);
     font-weight: 500;
     line-height: 1.4;
+  }
+
+  .tag {
+    padding: 0.125rem 0.5rem;
+    font-size: var(--step-tag);
+    line-height: 1.5;
   }
 
   a.label {
