@@ -7,11 +7,14 @@ import "../styles/tokens.css";
 interface Props {
   title?: string;
   description?: string;
+  // False for a page that has no address of its own, like the 404 page.
+  canonical?: boolean;
 }
 
 const {
   title = "TermOxide",
   description = "TermOxide is a reactive TUI framework for Rust. Keep state in signals: when one changes, TermOxide rebuilds the view and ratatui draws it. An idle app draws nothing.",
+  canonical = true,
 } = Astro.props;
 
 // Link previews and search engines need absolute URLs on the production domain.
@@ -27,13 +30,13 @@ const ogImageURL = new URL("/images/og-image.png", Astro.site);
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="generator" content={Astro.generator} />
-    <link rel="canonical" href={canonicalURL} />
+    {canonical && <link rel="canonical" href={canonicalURL} />}
 
     <!-- Link previews in chats and social networks. -->
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content={canonicalURL} />
+    {canonical && <meta property="og:url" content={canonicalURL} />}
     <meta property="og:image" content={ogImageURL} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />

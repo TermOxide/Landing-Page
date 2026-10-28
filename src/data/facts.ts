@@ -24,7 +24,7 @@ export const linkAttributes = (href: string) =>
 // Main navigation. Docs and Blog go here, between Status and GitHub, once
 // they exist (docs.termoxide.dev did not resolve on 2026-10-25).
 export const nav = [
-  { label: "Status", href: "#status" },
+  { label: "Status", href: "/#status" },
   { label: "GitHub", href: links.repository },
   { label: "Discord", href: links.discord },
 ];
