@@ -213,14 +213,24 @@ const ogImageURL = new URL("/images/og-image.png", Astro.site);
     list-style: none;
   }
 
-  /* Header (3.1): not sticky, nav wraps under the logo when space runs out. */
+  /* Header (3.1): not sticky. Logo and nav share a line from 28rem only:
+     they need about 26rem, and the fallback font is wider than Fira Sans, so
+     a wrap that depended on the font would make the page jump once it loads. */
   .site-header {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
+    flex-direction: column;
+    align-items: flex-start;
     gap: var(--space-3) 2rem;
     padding: var(--space-5) 0;
+  }
+
+  @media (min-width: 28rem) {
+    .site-header {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
   }
 
   .brand {
