@@ -6,7 +6,9 @@
 //   (last changed in 1a467785).
 // - external_app_rsx.rs: demos/external_app_rsx/src/main.rs in PR #206 at
 //   a1fa434, not merged yet.
-// Code and capture depend on D3 and D5: external_app until the team decides.
+// Both tabs show a whole app the same way, folds included, so the rsx! tab
+// also shows where viewport and the styles come from. The team keeps these
+// demos, ticks included, until after the switch-over.
 import { getImage } from "astro:assets";
 import darkStill from "../../assets/captures/external_app-dark.png";
 import lightStill from "../../assets/captures/external_app-light.png";
@@ -89,7 +91,7 @@ const darkStillImage = await getImage({ src: darkStill, format: "webp" });
       </div>
     </Fragment>
     <Fragment slot="rsx">
-      <CodeBlock source={rsxSource} file="demos/external_app_rsx/src/main.rs" from={114} to={161} />
+      <CodeBlock source={rsxSource} file="demos/external_app_rsx/src/main.rs" from={16} to={163} folds={[[27, 53], [66, 96]]} />
       <p class="source">
         From the <code>external_app_rsx</code> demo in <a href={links.rsxDemo} {...linkAttributes(links.rsxDemo)}
           >pull request #206</a
