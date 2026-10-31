@@ -50,8 +50,8 @@ export const status: StatusGroup[] = [
     ],
   },
   {
-    // taffy depends on E5: dev/trunk has a taffy layout engine behind a
-    // feature flag, not wired to the run loop. The team words its status.
+    // dev/trunk has a taffy layout engine behind a feature flag, not wired to
+    // the run loop; the team kept it under "Planned" (2026-10-31).
     id: "planned",
     tone: "planned",
     title: "Planned",
