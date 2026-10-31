@@ -17,6 +17,13 @@
   --on-fill: #f6f6f3;
   --focus: #2350c4;
 
+  /* Code colours, from the light terminal palette of the captures. Amber is
+     left out: it means "in review". Comments use --muted. */
+  --code-keyword: #7b3fa0;
+  --code-function: #1f5fa8;
+  --code-type: #0f6f7a;
+  --code-literal: #3d7a2a;
+
   /* Type steps (2.2): size, line height. */
   --step-display: clamp(2.125rem, 1rem + 3.5vw, 4rem);
   --step-h2: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem);
@@ -55,5 +62,9 @@
     --surface: #1f2125;
     --on-fill: #1b1d21;
     --focus: #8eb0ff;
+    --code-keyword: #c792ea;
+    --code-function: #6fa8dc;
+    --code-type: #6cc6d0;
+    --code-literal: #8cc279;
   }
 }

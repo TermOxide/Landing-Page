@@ -1,8 +1,11 @@
 ---
 // Code block (3.6): a range of lines from a source file, shown verbatim with
 // the file's own line numbers. A fold hides the lines after its first one
-// behind a native <details>, so it works without JavaScript. Highlighting is
-// monochrome: keywords at weight 500, comments in --muted.
+// behind a native <details>, so it works without JavaScript. Keywords,
+// functions, types, literals and comments each get a colour, and keywords
+// keep weight 500 so they stand out without colour too.
+import { codeToTokensBase } from "shiki";
+
 interface Props {
   source: string;
   // Path of the source in the framework repository, read out as the name of
@@ -17,38 +20,40 @@ interface Props {
 
 const { source, file, from, to, folds = [], class: className } = Astro.props;
 
-const lines = source.split("\n");
 const numberWidth = String(to).length;
 
-const keywords = new Set([
-  "as", "async", "await", "break", "const", "continue", "crate", "dyn", "else", "enum", "false",
-  "fn", "for", "if", "impl", "in", "let", "loop", "match", "mod", "move", "mut", "pub", "ref",
-  "return", "self", "Self", "static", "struct", "super", "trait", "true", "type", "unsafe", "use",
-  "where", "while",
-]);
+// Shiki tokenizes the whole file with the Rust grammar, so a line is read in
+// the context of the lines before it. Each colour of this theme names a token
+// class instead of a value; the colours themselves are tokens.css variables,
+// so they follow the light and dark themes.
+const theme = {
+  name: "termoxide",
+  fg: "var(--code-plain)",
+  bg: "var(--code-plain)",
+  settings: [
+    { scope: ["keyword.control", "keyword.other", "storage", "variable.language", "constant.language"], settings: { foreground: "var(--code-keyword)" } },
+    { scope: ["entity.name.function"], settings: { foreground: "var(--code-function)" } },
+    { scope: ["entity.name.type"], settings: { foreground: "var(--code-type)" } },
+    { scope: ["string", "constant.numeric", "constant.character"], settings: { foreground: "var(--code-literal)" } },
+    { scope: ["comment"], settings: { foreground: "var(--code-comment)" } },
+  ],
+};
 
-// Strings and char literals are matched first so the words inside them are
-// never taken for keywords ("waiting for input").
-const token = /("(?:[^"\\]|\\.)*")|('(?:[^'\\]|\\.)')|(\/\/.*$)|\b([A-Za-z_]+)\b/g;
+const tokens = await codeToTokensBase(source, { lang: "rust", theme });
 
 const escape = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-function highlightLine(text: string) {
-  let html = "";
-  let last = 0;
-  for (const match of text.matchAll(token)) {
-    const [whole, , , comment, word] = match;
-    html += escape(text.slice(last, match.index));
-    if (comment) html += `<span class="comment">${escape(comment)}</span>`;
-    else if (word && keywords.has(word)) html += `<span class="keyword">${word}</span>`;
-    else html += escape(whole);
-    last = match.index + whole.length;
-  }
-  return html + escape(text.slice(last));
+function highlightLine(number: number) {
+  return (tokens[number - 1] ?? [])
+    .map(({ content, color }) => {
+      const kind = color?.match(/^var\(--code-(\w+)\)$/)?.[1];
+      return kind && kind !== "plain" ? `<span class="${kind}">${escape(content)}</span>` : escape(content);
+    })
+    .join("");
 }
 
 function lineHtml(number: number) {
-  return `<span class="number" aria-hidden="true">${number}</span>${highlightLine(lines[number - 1] ?? "")}`;
+  return `<span class="number" aria-hidden="true">${number}</span>${highlightLine(number)}`;
 }
 
 const range = (first: number, last: number) =>
@@ -141,7 +146,20 @@ flush();
   }
 
   .code :global(.keyword) {
+    color: var(--code-keyword);
     font-weight: 500;
+  }
+
+  .code :global(.function) {
+    color: var(--code-function);
+  }
+
+  .code :global(.type) {
+    color: var(--code-type);
+  }
+
+  .code :global(.literal) {
+    color: var(--code-literal);
   }
 
   .code :global(.comment) {
