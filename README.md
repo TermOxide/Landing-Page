@@ -48,7 +48,13 @@ Cloudflare Pages builds every branch pushed to GitHub. Each build gets its own p
 
 ## Keeping the page true
 
-The page states facts about the framework, so some of them go stale. Before a release of the page:
+The page states facts about the framework, so some of them go stale. Each Monday, the `Page freshness` workflow compares them with TermOxide/TermOxide and keeps one open issue, labelled `page-freshness`, that lists what to update. It never changes the page. To run the same check locally:
+
+```sh
+scripts/freshness/check.sh
+```
+
+It prints nothing while the page is still true. Before a release of the page:
 
 1. **Test count**: update `testsOnTrunk` in `src/data/facts.ts`.
 2. **Code**: if a demo or `event.rs` changed, copy the new file into `src/data/code/`, update the commit named in the section that shows it, and check the line numbers and folds still match.
