@@ -33,7 +33,7 @@ export const status: StatusGroup[] = [
       { text: "Keyboard and mouse events", href: `${repository}/pull/191`, where: "#191" },
       { text: "Builder API: `el(Container)`, `text(..)`", href: `${repository}/tree/dev/trunk/demos`, where: "demos" },
       {
-        text: "Drawn with ratatui 0.26 on crossterm; ratatui writes only the cells that differ",
+        text: "Drawn with ratatui on crossterm; ratatui writes only the cells that differ",
         href: `${repository}/tree/dev/trunk/crates/termoxide`,
         where: "crates/termoxide",
       },
