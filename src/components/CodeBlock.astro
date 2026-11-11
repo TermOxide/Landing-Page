@@ -1,0 +1,197 @@
+---
+// Code block (3.6): a range of lines from a source file, shown verbatim with
+// the file's own line numbers. A fold hides the lines after its first one
+// behind a native <details>, so it works without JavaScript. Keywords,
+// functions, types, literals and comments each get a colour, and keywords
+// keep weight 500 so they stand out without colour too.
+import { codeToTokensBase } from "shiki";
+
+interface Props {
+  source: string;
+  // Path of the source in the framework repository, read out as the name of
+  // the box when it scrolls sideways.
+  file: string;
+  from: number;
+  to: number;
+  // [first, last] line numbers. A fold's first line is its summary.
+  folds?: [number, number][];
+  class?: string;
+}
+
+const { source, file, from, to, folds = [], class: className } = Astro.props;
+
+const numberWidth = String(to).length;
+
+// Shiki tokenizes the whole file with the Rust grammar, so a line is read in
+// the context of the lines before it. Each colour of this theme names a token
+// class instead of a value; the colours themselves are tokens.css variables,
+// so they follow the light and dark themes.
+const theme = {
+  name: "termoxide",
+  fg: "var(--code-plain)",
+  bg: "var(--code-plain)",
+  settings: [
+    { scope: ["keyword.control", "keyword.other", "storage", "variable.language", "constant.language"], settings: { foreground: "var(--code-keyword)" } },
+    { scope: ["entity.name.function"], settings: { foreground: "var(--code-function)" } },
+    { scope: ["entity.name.type"], settings: { foreground: "var(--code-type)" } },
+    { scope: ["string", "constant.numeric", "constant.character"], settings: { foreground: "var(--code-literal)" } },
+    { scope: ["comment"], settings: { foreground: "var(--code-comment)" } },
+  ],
+};
+
+const tokens = await codeToTokensBase(source, { lang: "rust", theme });
+
+const escape = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+function highlightLine(number: number) {
+  return (tokens[number - 1] ?? [])
+    .map(({ content, color }) => {
+      const kind = color?.match(/^var\(--code-(\w+)\)$/)?.[1];
+      return kind && kind !== "plain" ? `<span class="${kind}">${escape(content)}</span>` : escape(content);
+    })
+    .join("");
+}
+
+function lineHtml(number: number) {
+  return `<span class="number" aria-hidden="true">${number}</span>${highlightLine(number)}`;
+}
+
+const range = (first: number, last: number) =>
+  Array.from({ length: last - first + 1 }, (_, i) => first + i);
+
+// Cut the range into runs of lines and folds, in order.
+type Segment =
+  | { kind: "lines"; html: string }
+  | { kind: "fold"; summary: string; html: string };
+
+const segments: Segment[] = [];
+let run: number[] = [];
+
+const flush = () => {
+  if (run.length === 0) return;
+  segments.push({ kind: "lines", html: run.map(lineHtml).join("\n") });
+  run = [];
+};
+
+for (let number = from; number <= to; number++) {
+  const fold = folds.find(([first]) => first === number);
+  if (fold) {
+    flush();
+    // Built as one string: summary keeps white space, so template line
+    // breaks would show.
+    segments.push({
+      kind: "fold",
+      summary: `${lineHtml(number)}<span class="closed"><span class="ellipsis">…</span>}</span>`,
+      html: range(number + 1, fold[1]).map(lineHtml).join("\n"),
+    });
+    number = fold[1];
+    continue;
+  }
+  run.push(number);
+}
+flush();
+---
+
+<div
+  class:list={["code", className]}
+  style={`--number-width: ${numberWidth}ch`}
+  data-scroll-label={`${file}, lines ${from} to ${to}`}
+>
+  <div class="lines">
+    {
+      segments.map((segment) =>
+        segment.kind === "lines" ? (
+          <pre set:html={segment.html} />
+        ) : (
+          <details>
+            <summary set:html={segment.summary} />
+            <pre set:html={segment.html} />
+          </details>
+        ),
+      )
+    }
+  </div>
+</div>
+
+<style>
+  .code {
+    overflow-x: auto;
+    padding: var(--space-4) 0;
+    scrollbar-color: var(--muted) var(--bg);
+  }
+
+  /* Wider than the box when the code is, so focus rings run the whole
+     scroll width. */
+  .lines {
+    min-width: max-content;
+  }
+
+  pre,
+  summary {
+    margin: 0;
+    padding: 0 1.5rem 0 0;
+    font-family: var(--font-mono);
+    font-size: var(--step-code);
+    line-height: 1.6;
+    white-space: pre;
+  }
+
+  .code :global(.number) {
+    display: inline-block;
+    width: var(--number-width);
+    margin: 0 1.75ch 0 1.25ch;
+    color: var(--muted);
+    text-align: right;
+    user-select: none;
+  }
+
+  .code :global(.keyword) {
+    color: var(--code-keyword);
+    font-weight: 500;
+  }
+
+  .code :global(.function) {
+    color: var(--code-function);
+  }
+
+  .code :global(.type) {
+    color: var(--code-type);
+  }
+
+  .code :global(.literal) {
+    color: var(--code-literal);
+  }
+
+  .code :global(.comment) {
+    color: var(--muted);
+  }
+
+  summary {
+    display: block;
+    cursor: pointer;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* The box would be clipped by the scrolling container, so the focus ring
+     sits inside the line. */
+  summary:focus-visible {
+    outline-offset: -2px;
+  }
+
+  /* Closed, the summary line ends with {…}; open, the code below says it. */
+  details[open] :global(.closed) {
+    display: none;
+  }
+
+  .code :global(.ellipsis) {
+    display: inline-block;
+    margin: 0 0.125rem;
+    padding: 0 0.375rem;
+    border: 1px solid var(--muted);
+    color: var(--muted);
+    line-height: 1.3;
+  }
+</style>

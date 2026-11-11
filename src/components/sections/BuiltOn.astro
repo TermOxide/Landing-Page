@@ -1,0 +1,20 @@
+---
+// Built on (section 7): the five crates TermOxide depends on, with the
+// versions from the Cargo.toml files on dev/trunk at 0cc8506d.
+// taffy sits behind a feature flag, not wired to the run loop yet; the team
+// kept it listed as planned (2026-10-31).
+import DefinitionList from "../DefinitionList.astro";
+
+const crates = [
+  { term: "reactive_graph 0.2", definition: "Signals, memos and effects, from Leptos" },
+  { term: "ratatui 0.26", definition: "Widgets, frames, and the diff that writes only changed cells" },
+  { term: "crossterm 0.27", definition: "Terminal backend: raw mode, keyboard and mouse input" },
+  { term: "tokio 1", definition: "The async runtime the event loop runs on" },
+  { term: "taffy 0.9", definition: "Flexbox layout" },
+];
+---
+
+<section class="built-on" aria-labelledby="built-on-title">
+  <h2 id="built-on-title">Built on</h2>
+  <DefinitionList items={crates} />
+</section>

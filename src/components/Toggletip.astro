@@ -1,0 +1,141 @@
+---
+// Toggletip (3.9): a definition for a jargon word in running text.
+// Without JavaScript the definition shows in brackets after the word. The
+// script turns the word into a button that shows the definition in a small
+// box, through a live region so screen readers read it.
+interface Props {
+  definition: string;
+}
+
+const { definition } = Astro.props;
+---
+
+<script>
+  const tips: HTMLElement[] = [];
+
+  function setUp(tip: HTMLElement) {
+    const term = tip.querySelector(".toggletip-term");
+    const fallback = tip.querySelector(".toggletip-fallback");
+    const definition = tip.dataset.definition;
+    if (!term || !fallback || !definition) return;
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "toggletip-button";
+    button.textContent = term.textContent;
+    button.setAttribute("aria-expanded", "false");
+
+    // The live region stays in the page, empty while closed, so screen
+    // readers announce the definition when it is put inside.
+    const region = document.createElement("span");
+    region.className = "toggletip-region";
+    region.setAttribute("role", "status");
+
+    term.replaceWith(button);
+    fallback.replaceWith(region);
+
+    // A tip opened by a click or a key stays open when the mouse leaves.
+    let pinned = false;
+
+    const open = () => {
+      if (tip.classList.contains("is-open")) return;
+      for (const other of tips) if (other !== tip) other.dispatchEvent(new Event("toggletip:close"));
+      tip.classList.add("is-open");
+      button.setAttribute("aria-expanded", "true");
+      const bubble = document.createElement("span");
+      bubble.className = "toggletip-bubble";
+      bubble.textContent = definition;
+      region.replaceChildren(bubble);
+      keepInView(bubble);
+    };
+
+    const close = () => {
+      pinned = false;
+      tip.classList.remove("is-open");
+      button.setAttribute("aria-expanded", "false");
+      region.replaceChildren();
+    };
+
+    button.addEventListener("click", () => {
+      if (pinned) {
+        close();
+      } else {
+        pinned = true;
+        open();
+      }
+    });
+    tip.addEventListener("pointerenter", (event) => {
+      if (event.pointerType === "mouse") open();
+    });
+    tip.addEventListener("pointerleave", (event) => {
+      if (event.pointerType === "mouse" && !pinned) close();
+    });
+    tip.addEventListener("toggletip:close", close);
+    tips.push(tip);
+  }
+
+  // Shift the box left when it would cross the right edge of the window.
+  function keepInView(bubble: HTMLElement) {
+    const margin = 16;
+    const overflow = bubble.getBoundingClientRect().right - (document.documentElement.clientWidth - margin);
+    if (overflow > 0) bubble.style.left = `${-overflow}px`;
+  }
+
+  document.querySelectorAll<HTMLElement>(".toggletip").forEach(setUp);
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    for (const tip of tips) tip.dispatchEvent(new Event("toggletip:close"));
+  });
+
+  document.addEventListener("click", (event) => {
+    for (const tip of tips) {
+      if (!tip.contains(event.target as Node)) tip.dispatchEvent(new Event("toggletip:close"));
+    }
+  });
+</script>
+
+<style>
+  /* The button, region and bubble are created by the script, so they need
+     :global() to receive these scoped styles. */
+  .toggletip {
+    position: relative;
+  }
+
+  .toggletip :global(.toggletip-button) {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline dotted var(--muted);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  .toggletip :global(.toggletip-region) {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 1;
+  }
+
+  .toggletip :global(.toggletip-bubble) {
+    position: relative;
+    display: block;
+    width: max-content;
+    max-width: min(22em, calc(100vw - 2rem));
+    margin-top: var(--space-1);
+    padding: var(--space-2) var(--space-3);
+    border: var(--border-exists);
+    background: var(--bg);
+    color: var(--fg);
+    font-size: var(--step-small);
+    font-weight: 400;
+    line-height: 1.4;
+  }
+</style>
+
+<span class="toggletip" data-definition={definition}><span class="toggletip-term"><slot /></span><span class="toggletip-fallback"> ({definition})</span></span>

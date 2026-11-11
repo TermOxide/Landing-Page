@@ -1,0 +1,32 @@
+---
+// Page not found. Cloudflare Pages serves it, with a 404 status, for any
+// address the site does not have.
+import Base from "../layouts/Base.astro";
+---
+
+<Base title="Page not found | TermOxide" description="There is no page at this address on termoxide.dev." canonical={false}>
+  <section class="not-found" aria-labelledby="not-found-title">
+    <h1 id="not-found-title">Page not found</h1>
+    <p class="intro">There is no page at this address. The link may be old or mistyped.</p>
+    <p><a href="/">Back to the home page</a></p>
+  </section>
+</Base>
+
+<style>
+  .not-found {
+    padding-top: clamp(2.5rem, 6vw, 4.5rem);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: var(--step-display);
+    font-weight: 600;
+    line-height: 1.06;
+    letter-spacing: -0.022em;
+  }
+
+  p {
+    max-width: var(--measure);
+    margin: var(--space-5) 0 0;
+  }
+</style>

@@ -1,0 +1,305 @@
+---
+import { Font } from "astro:assets";
+import Logo from "../components/Logo.astro";
+import { linkAttributes, links, nav } from "../data/facts";
+import "../styles/tokens.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+  // False for a page that has no address of its own, like the 404 page.
+  canonical?: boolean;
+}
+
+const {
+  title = "TermOxide",
+  description = "TermOxide is a reactive TUI framework for Rust. Keep state in signals: when one changes, TermOxide rebuilds the view and ratatui draws it. An idle app draws nothing.",
+  canonical = true,
+} = Astro.props;
+
+// Link previews and search engines need absolute URLs on the production domain.
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const ogImageURL = new URL("/images/og-image.png", Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+    {canonical && <link rel="canonical" href={canonicalURL} />}
+
+    <!-- Link previews in chats and social networks. -->
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    {canonical && <meta property="og:url" content={canonicalURL} />}
+    <meta property="og:image" content={ogImageURL} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="TermOxide: Terminal interfaces that draw when your state changes, and only then. Below, a terminal frame with the three lines of the external_app demo."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" type="image/svg+xml" href="/images/logo.svg" />
+
+    <!-- Headline (600) and running text (400) are preloaded; the rest loads on use. -->
+    <Font cssVariable="--font-sans" preload={[{ weight: "400" }, { weight: "600" }]} />
+    <Font cssVariable="--font-mono" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <div class="page">
+      <header class="site-header">
+        <a class="brand" href="/">
+          <Logo class="brand-logo" />
+          <span>TermOxide</span>
+        </a>
+        <nav aria-label="Main">
+          <ul>
+            {
+              nav.map((item) => (
+                <li>
+                  <a href={item.href} {...linkAttributes(item.href)}>{item.label}</a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+      </header>
+
+      <main id="main" tabindex="-1">
+        <slot />
+      </main>
+
+      <footer class="site-footer">
+        <span class="footer-brand">
+          <Logo class="footer-logo" />
+          TermOxide
+        </span>
+        <ul>
+          <li><a href={links.license} {...linkAttributes(links.license)}>BSD-2-Clause license</a></li>
+          <li><a href={links.repository} {...linkAttributes(links.repository)}>GitHub</a></li>
+          <li><a href={links.discord} {...linkAttributes(links.discord)}>Discord</a></li>
+        </ul>
+      </footer>
+    </div>
+    <span id="new-tab" hidden>Opens in a new tab</span>
+    <script>
+      // A box that scrolls sideways (captures, code, commands) becomes a named,
+      // focusable region while it overflows, so the arrow keys can scroll it in
+      // every browser. When it fits, it stays out of the Tab order.
+      const sync = (box: HTMLElement) => {
+        if (box.scrollWidth > box.clientWidth) {
+          box.tabIndex = 0;
+          box.setAttribute("role", "region");
+          box.setAttribute("aria-label", box.dataset.scrollLabel ?? "");
+        } else {
+          box.removeAttribute("tabindex");
+          box.removeAttribute("role");
+          box.removeAttribute("aria-label");
+        }
+      };
+
+      const boxes = document.querySelectorAll<HTMLElement>("[data-scroll-label]");
+      const observer = new ResizeObserver((entries) => entries.forEach((entry) => sync(entry.target as HTMLElement)));
+      boxes.forEach((box) => observer.observe(box));
+      // Web fonts change the width of the content, not of the box.
+      document.fonts.ready.then(() => boxes.forEach(sync));
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-size: var(--step-body);
+    line-height: 1.5;
+  }
+
+  a {
+    color: inherit;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  a:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  code,
+  kbd,
+  pre,
+  samp {
+    font-family: var(--font-mono);
+  }
+
+  /* Inline code inside prose (2.2). */
+  :not(pre) > code {
+    font-size: 0.92em;
+  }
+
+  /* Sections after the hero: space above, never a line (2.4). "~" because
+     component scripts are rendered between sections. */
+  main > section ~ section {
+    padding-top: var(--space-section);
+  }
+
+  /* Section titles and the intro under them (2.2). */
+  h2 {
+    margin: 0;
+    font-size: var(--step-h2);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+  }
+
+  .intro {
+    max-width: var(--measure);
+    margin: 0.875rem 0 0;
+    font-size: var(--step-intro);
+    line-height: 1.5;
+  }
+</style>
+
+<style>
+  .skip-link {
+    position: absolute;
+    top: var(--space-2);
+    left: var(--space-2);
+    z-index: 1;
+    padding: var(--space-2) var(--space-4);
+    background: var(--fg);
+    color: var(--on-fill);
+    font-weight: 500;
+    text-decoration: none;
+    transform: translateY(-200%);
+  }
+
+  .skip-link:focus {
+    transform: none;
+  }
+
+  .page {
+    max-width: var(--container);
+    margin: 0 auto;
+    padding: 0 var(--gutter);
+  }
+
+  main:focus {
+    outline: none;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Header (3.1): not sticky. Logo and nav share a line from 28rem only:
+     they need about 26rem, and the fallback font is wider than Fira Sans, so
+     a wrap that depended on the font would make the page jump once it loads. */
+  .site-header {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3) 2rem;
+    padding: var(--space-5) 0;
+  }
+
+  @media (min-width: 28rem) {
+    .site-header {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+  }
+
+  .brand :global(.brand-logo) {
+    height: 1.875rem;
+  }
+
+  nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) 1.75rem;
+    font-weight: 500;
+  }
+
+  nav a {
+    display: inline-block;
+    padding: var(--space-1) 0;
+    text-decoration: none;
+  }
+
+  nav a:hover,
+  .brand:hover span {
+    text-decoration: underline;
+  }
+
+  /* Footer (3.13): set apart by space only, never by a line. */
+  .site-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) 1.75rem;
+    margin-top: var(--space-section);
+    padding-bottom: var(--space-6);
+    color: var(--muted);
+    font-size: var(--step-small);
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  .footer-brand {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .footer-brand :global(.footer-logo) {
+    height: 1.25rem;
+  }
+
+  .site-footer ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) 1.75rem;
+  }
+
+  .site-footer a {
+    display: inline-block;
+    padding: var(--space-1) 0;
+  }
+</style>

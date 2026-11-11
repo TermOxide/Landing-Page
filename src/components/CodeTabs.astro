@@ -1,0 +1,182 @@
+---
+// Tabs (3.7, E1): one panel per tab, filled through a named slot of the same
+// id. Without JavaScript every panel shows, one after the other, under a head
+// that looks like its tab. The script turns the heads into an ARIA tab list:
+// Left and Right arrows move between tabs, Home and End go to the ends.
+import Label from "./Label.astro";
+
+interface Tab {
+  id: string;
+  name: string;
+  // Set the name in --font-mono when it is code, like rsx!.
+  mono?: boolean;
+  tone: "works" | "review";
+  status: string;
+}
+
+interface Props {
+  label: string;
+  tabs: Tab[];
+}
+
+const { label, tabs } = Astro.props;
+
+const panels = await Promise.all(
+  tabs.map(async (tab) => ({ ...tab, html: await Astro.slots.render(tab.id) })),
+);
+---
+
+<script>
+  function setUp(root: HTMLElement) {
+    const panels = [...root.querySelectorAll<HTMLElement>(":scope > .tab-panel")];
+
+    const list = document.createElement("div");
+    list.className = "tab-list";
+    list.setAttribute("role", "tablist");
+    list.setAttribute("aria-label", root.dataset.label ?? "");
+
+    const tabs = panels.map((panel) => {
+      const head = panel.querySelector(":scope > .tab-head");
+      const tab = document.createElement("button");
+      tab.type = "button";
+      tab.className = "tab";
+      tab.id = `${panel.id}-tab`;
+      tab.setAttribute("role", "tab");
+      tab.setAttribute("aria-controls", panel.id);
+      if (head) {
+        tab.append(...head.childNodes);
+        head.remove();
+      }
+      panel.setAttribute("role", "tabpanel");
+      panel.setAttribute("aria-labelledby", tab.id);
+      panel.tabIndex = 0;
+      list.append(tab);
+      return tab;
+    });
+
+    const select = (index: number) => {
+      tabs.forEach((tab, i) => {
+        const selected = i === index;
+        tab.setAttribute("aria-selected", String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+        panels[i].hidden = !selected;
+      });
+    };
+
+    tabs.forEach((tab, i) => tab.addEventListener("click", () => select(i)));
+
+    list.addEventListener("keydown", (event) => {
+      const current = tabs.indexOf(document.activeElement as HTMLButtonElement);
+      if (current === -1) return;
+      const next = {
+        ArrowLeft: (current - 1 + tabs.length) % tabs.length,
+        ArrowRight: (current + 1) % tabs.length,
+        Home: 0,
+        End: tabs.length - 1,
+      }[event.key];
+      if (next === undefined) return;
+      event.preventDefault();
+      select(next);
+      tabs[next].focus();
+    });
+
+    root.prepend(list);
+    root.classList.add("is-tabbed");
+    select(0);
+  }
+
+  document.querySelectorAll<HTMLElement>(".code-tabs").forEach(setUp);
+</script>
+
+<div class="code-tabs" data-label={label}>
+  {
+    panels.map((tab) => (
+      <div class="tab-panel" id={`${tab.id}-panel`}>
+        <div class="tab-head">
+          <span class:list={["tab-name", { mono: tab.mono }]}>{tab.name}</span>
+          <Label tone={tab.tone} size="tag">
+            {tab.status}
+          </Label>
+        </div>
+        <Fragment set:html={tab.html} />
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  /* The tab list and its buttons are created by the script, so they need
+     :global() to receive these scoped styles. */
+  .code-tabs {
+    border: var(--border-exists);
+  }
+
+  .code-tabs :global(.tab-list) {
+    display: flex;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  /* A head without JavaScript and a tab with it share one look. */
+  .tab-head,
+  .code-tabs :global(.tab) {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 0.875rem var(--space-4);
+    border: 0;
+    border-right: 1px solid var(--rule);
+    background: var(--bg);
+    color: var(--fg);
+    font: inherit;
+  }
+
+  .tab-head {
+    width: max-content;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .tab-panel + .tab-panel {
+    border-top: 1px solid var(--rule);
+  }
+
+  .code-tabs :global(.tab) {
+    margin-bottom: -1px;
+    border-bottom: 1px solid var(--bg);
+    cursor: pointer;
+  }
+
+  .code-tabs :global(.tab[aria-selected="false"]) {
+    border-bottom-color: var(--rule);
+    background: var(--surface);
+    color: var(--muted);
+  }
+
+  .code-tabs :global(.tab:focus-visible) {
+    outline-offset: -4px;
+  }
+
+  .tab-name {
+    font-size: var(--step-body);
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  .code-tabs :global(.tab[aria-selected="false"]) .tab-name {
+    font-weight: 500;
+  }
+
+  .tab-name.mono {
+    font-family: var(--font-mono);
+    font-size: var(--step-small);
+    font-weight: 500;
+  }
+
+  .is-tabbed .tab-panel + .tab-panel {
+    border-top: 0;
+  }
+
+  .tab-panel:focus-visible {
+    outline-offset: -2px;
+  }
+</style>

@@ -1,0 +1,55 @@
+---
+// Keyboard and mouse (section 5): how input reaches the app, the Event enum,
+// and the external_app_mouse capture.
+// event.rs is a verbatim copy of crates/termoxide_event/src/event.rs on
+// dev/trunk at 0cc8506d (last changed in 1a467785), never edited.
+import darkCapture from "../../assets/captures/external_app_mouse-dark.png";
+import lightCapture from "../../assets/captures/external_app_mouse-light.png";
+import { externalAppMouseStillAlt } from "../../data/captures";
+import eventSource from "../../data/code/event.rs?raw";
+import { linkAttributes, links } from "../../data/facts";
+import CodeBlock from "../CodeBlock.astro";
+import TerminalFrame from "../TerminalFrame.astro";
+---
+
+<section class="input" aria-labelledby="input-title">
+  <h2 id="input-title">Keyboard and mouse</h2>
+  <p class="intro">
+    Key presses and mouse events reach the app through <code>handle_event</code>. Return <code>true</code> to quit.
+  </p>
+
+  <div class="event">
+    <CodeBlock source={eventSource} file="crates/termoxide_event/src/event.rs" from={252} to={270} />
+    <p class="source">
+      From <a href={links.eventSource} {...linkAttributes(links.eventSource)}
+        ><code>crates/termoxide_event/src/event.rs</code></a
+      > on dev/trunk.
+    </p>
+  </div>
+
+  <TerminalFrame
+    class="capture"
+    title="external_app_mouse"
+    light={lightCapture}
+    dark={darkCapture}
+    alt={externalAppMouseStillAlt}
+  />
+</section>
+
+<style>
+  .event {
+    margin-top: var(--space-6);
+    border: var(--border-exists);
+  }
+
+  .source {
+    margin: 0;
+    padding: 0.625rem var(--space-4);
+    border-top: 1px solid var(--rule);
+    font-size: var(--step-small);
+  }
+
+  .input :global(.capture) {
+    margin-top: clamp(2.75rem, 5vw, 3.5rem);
+  }
+</style>

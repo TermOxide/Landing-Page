@@ -1,0 +1,66 @@
+---
+// Definition list (3.12): the term in mono, the definition in sans. Two
+// columns from 48rem, one below. A definition with an href is a link.
+import { linkAttributes } from "../data/facts";
+
+interface Props {
+  items: { term: string; definition: string; href?: string }[];
+  class?: string;
+}
+
+const { items, class: className } = Astro.props;
+---
+
+<dl class:list={["definitions", className]}>
+  {
+    items.map((item) => (
+      <div class="entry">
+        <dt>{item.term}</dt>
+        <dd>
+          {item.href ? (
+            <a href={item.href} {...linkAttributes(item.href)}>
+              {item.definition}
+            </a>
+          ) : (
+            item.definition
+          )}
+        </dd>
+      </div>
+    ))
+  }
+</dl>
+
+<style>
+  .definitions {
+    max-width: 64rem;
+    margin: var(--space-6) 0 0;
+  }
+
+  .entry {
+    padding: var(--space-3) 0;
+  }
+
+  dt {
+    font-family: var(--font-mono);
+    font-size: var(--step-code);
+    line-height: 1.6;
+  }
+
+  dd {
+    margin: var(--space-1) 0 0;
+    overflow-wrap: anywhere;
+  }
+
+  @media (min-width: 48rem) {
+    .entry {
+      display: grid;
+      grid-template-columns: 14rem 1fr;
+      align-items: baseline;
+      column-gap: var(--space-5);
+    }
+
+    dd {
+      margin: 0;
+    }
+  }
+</style>
