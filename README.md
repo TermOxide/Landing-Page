@@ -48,7 +48,7 @@ Cloudflare Pages builds every branch pushed to GitHub. Each build gets its own p
 
 ## Keeping the page true
 
-The page states facts about the framework, so some of them go stale. Each Monday, the `Page freshness` workflow compares them with TermOxide/TermOxide and keeps one open issue, labelled `page-freshness`, that lists what to update. It never changes the page. To run the same check locally:
+The page states facts about the framework, so some of them go stale. Each Monday, the `Page freshness` workflow compares them with TermOxide/TermOxide and keeps one open issue, labelled `page-freshness`, that lists what to update. It never changes the page. The automatic updates planned in Jira EIP-25 are described in [docs/page-upkeep.md](docs/page-upkeep.md). To run the same check locally:
 
 ```sh
 scripts/freshness/check.sh
