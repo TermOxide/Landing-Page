@@ -9,6 +9,9 @@
 // Both tabs show a whole app the same way, folds included, so the rsx! tab
 // also shows where viewport and the styles come from. The team keeps these
 // demos, ticks included, until after the switch-over.
+// From src/data/live.json: once the rsx! demo is merged into dev/trunk, its
+// tab shows "Works today" and its caption links the file on dev/trunk; once
+// main has the demos, the clone command drops --branch dev/trunk.
 import { getImage } from "astro:assets";
 import darkStill from "../../assets/captures/external_app-dark.png";
 import lightStill from "../../assets/captures/external_app-light.png";
@@ -16,17 +19,25 @@ import { externalAppRecordingAlt, externalAppStillAlt } from "../../data/capture
 import builderSource from "../../data/code/external_app.rs?raw";
 import rsxSource from "../../data/code/external_app_rsx.rs?raw";
 import { linkAttributes, links } from "../../data/facts";
+import live from "../../data/live.json";
 import CodeBlock from "../CodeBlock.astro";
 import CodeTabs from "../CodeTabs.astro";
 import CommandBlock from "../CommandBlock.astro";
 
+const rsxFile = "demos/external_app_rsx/src/main.rs";
+const rsxOnTrunk = `${links.trunk.replace("/tree/", "/blob/")}/${rsxFile}`;
+
 const tabs = [
   { id: "builder", name: "Builder API", tone: "works", status: "Works today" },
-  { id: "rsx", name: "rsx!", mono: true, tone: "review", status: "In review" },
+  live.rsxMerged
+    ? ({ id: "rsx", name: "rsx!", mono: true, tone: "works", status: "Works today" } as const)
+    : ({ id: "rsx", name: "rsx!", mono: true, tone: "review", status: "In review" } as const),
 ] as const;
 
 const commands = [
-  "git clone --branch dev/trunk https://github.com/TermOxide/TermOxide",
+  live.demosOnMain
+    ? "git clone https://github.com/TermOxide/TermOxide"
+    : "git clone --branch dev/trunk https://github.com/TermOxide/TermOxide",
   "cd TermOxide/demos/external_app && cargo run",
 ];
 
@@ -91,12 +102,20 @@ const darkStillImage = await getImage({ src: darkStill, format: "webp" });
       </div>
     </Fragment>
     <Fragment slot="rsx">
-      <CodeBlock source={rsxSource} file="demos/external_app_rsx/src/main.rs" from={16} to={163} folds={[[27, 53], [66, 96]]} />
-      <p class="source">
-        From the <code>external_app_rsx</code> demo in <a href={links.rsxDemo} {...linkAttributes(links.rsxDemo)}
-          >pull request #206</a
-        >, still in review.
-      </p>
+      <CodeBlock source={rsxSource} file={rsxFile} from={16} to={163} folds={[[27, 53], [66, 96]]} />
+      {
+        live.rsxMerged ? (
+          <p class="source">
+            From the <code>external_app_rsx</code> demo on <a href={rsxOnTrunk} {...linkAttributes(rsxOnTrunk)}>dev/trunk</a>.
+          </p>
+        ) : (
+          <p class="source">
+            From the <code>external_app_rsx</code> demo in <a href={links.rsxDemo} {...linkAttributes(links.rsxDemo)}
+              >pull request #206</a
+            >, still in review.
+          </p>
+        )
+      }
     </Fragment>
   </CodeTabs>
 </section>
