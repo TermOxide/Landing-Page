@@ -1,20 +1,29 @@
 ---
-// Built on (section 7): the five crates TermOxide depends on, with the
-// versions from the Cargo.toml files on dev/trunk at 0cc8506d.
+// Built on (section 7): the five crates TermOxide depends on. Their versions
+// come from src/data/live.json, read from the Cargo.toml files on dev/trunk,
+// and show their first two parts ("0.9.2" shows as "0.9").
 // taffy sits behind a feature flag, not wired to the run loop yet; the team
 // kept it listed as planned (2026-10-31).
+import live from "../../data/live.json";
 import DefinitionList from "../DefinitionList.astro";
 
+const shortVersion = (version: string) => version.split(".").slice(0, 2).join(".");
+
 const crates = [
-  { term: "reactive_graph 0.2", definition: "Signals, memos and effects, from Leptos" },
-  { term: "ratatui 0.26", definition: "Widgets, frames, and the diff that writes only changed cells" },
-  { term: "crossterm 0.27", definition: "Terminal backend: raw mode, keyboard and mouse input" },
-  { term: "tokio 1", definition: "The async runtime the event loop runs on" },
-  { term: "taffy 0.9", definition: "Flexbox layout" },
-];
+  { name: "reactive_graph", definition: "Signals, memos and effects, from Leptos" },
+  { name: "ratatui", definition: "Widgets, frames, and the diff that writes only changed cells" },
+  { name: "crossterm", definition: "Terminal backend: raw mode, keyboard and mouse input" },
+  { name: "tokio", definition: "The async runtime the event loop runs on" },
+  { name: "taffy", definition: "Flexbox layout" },
+] as const;
+
+const items = crates.map(({ name, definition }) => ({
+  term: `${name} ${shortVersion(live.versions[name])}`,
+  definition,
+}));
 ---
 
 <section class="built-on" aria-labelledby="built-on-title">
   <h2 id="built-on-title">Built on</h2>
-  <DefinitionList items={crates} />
+  <DefinitionList items={items} />
 </section>

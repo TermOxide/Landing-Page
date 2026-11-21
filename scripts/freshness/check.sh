@@ -77,18 +77,18 @@ elif [[ -n $trunk ]]; then
   same_as external_app_rsx.rs "$trunk/$rsx_path" "$rsx_path on dev/trunk"
 fi
 
-# 3. Versions in the Built on section against every Cargo.toml of dev/trunk.
-# "0.9" on the page matches "0.9.2" in a Cargo.toml: only the shown parts count.
+# 3. Versions in src/data/live.json (shown in Built on) against every
+# Cargo.toml of dev/trunk. "0.9" matches "0.9.2": only the written parts count.
 if [[ -n $trunk ]]; then
-  grep -oE 'term: "[a-z_]+ [0-9.]+"' src/components/sections/BuiltOn.astro | sed -E 's/term: "(.*)"/\1/' |
+  node -e 'for (const [c, v] of Object.entries(require("./src/data/live.json").versions)) console.log(c, v)' |
     while read -r crate shown; do
       parts=$(tr -cd . <<<"$shown" | wc -c)
       found=$(find "$trunk" -name Cargo.toml -exec grep -hE "^\s*$crate\s*=" {} + |
         grep -oE '"[0-9][0-9.]*"' | tr -d '"' | cut -d. -f1-$((parts + 1)) | sort -u | paste -sd, -)
       if [[ -z $found ]]; then
-        stale "\`$crate\` no longer appears in any Cargo.toml of dev/trunk (Built on shows $shown)."
+        stale "\`$crate\` no longer appears in any Cargo.toml of dev/trunk (src/data/live.json has $shown)."
       elif [[ $found != "$shown" ]]; then
-        stale "Built on shows $crate $shown, dev/trunk uses $found (src/components/sections/BuiltOn.astro)."
+        stale "src/data/live.json has $crate $shown, dev/trunk uses $found."
       fi
     done
 fi
@@ -106,7 +106,7 @@ fi
 
 # 5. Changes the page waits for.
 if gh api "repos/$repo/contents/demos?ref=main" --silent 2>/dev/null; then
-  stale "\`main\` now has \`demos/\`: drop \`--branch dev/trunk\` from the clone command (README, Keeping the page true, step 4)."
+  stale "\`main\` now has \`demos/\`: set \`demosOnMain\` to \`true\` in src/data/live.json (README, Keeping the page true, step 4)."
 fi
 if curl -sfI -m 10 https://docs.termoxide.dev >/dev/null; then
   stale "docs.termoxide.dev is online: add the Docs link to \`nav\` in src/data/facts.ts."
