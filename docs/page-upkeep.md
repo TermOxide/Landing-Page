@@ -236,4 +236,10 @@ A GitHub App could replace the personal token later without any change on this s
 ## 13. Running it by hand
 
 - **On GitHub**: Actions tab → Page upkeep → Run workflow, on `main`.
-- **Locally**: (commands added with the scripts).
+- **Locally**, from the repository root, with Node 24 and `tar`:
+
+  ```sh
+  node scripts/update/collect.ts
+  ```
+
+  It rewrites `src/data/live.json` and the copies in `src/data/code/`, or writes nothing and prints why. `git diff` then shows what changed. `GH_TOKEN` or `GITHUB_TOKEN`, when set, raises the GitHub API rate limit.
