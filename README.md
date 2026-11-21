@@ -40,7 +40,7 @@ public/
 scripts/captures/     records the captures (see below)
 ```
 
-The files in `src/data/code/` are exact copies of files from the TermOxide repository and are never edited by hand, so the page only shows code that exists in the framework. The component that shows each file says which commit it was copied from.
+The files in `src/data/code/` are exact copies of files from the TermOxide repository and are never edited by hand, so the page only shows code that exists in the framework.
 
 ## Deployment
 
@@ -57,7 +57,7 @@ scripts/freshness/check.sh
 It prints nothing while the page is still true. Before a release of the page:
 
 1. **Test count**: update `testsOnTrunk` in `src/data/facts.ts`.
-2. **Code**: if a demo or `event.rs` changed, copy the new file into `src/data/code/`, update the commit named in the section that shows it, and check the line numbers and folds still match.
+2. **Code**: if a demo or `event.rs` changed, copy the new file into `src/data/code/` and check the line numbers and folds still match.
 3. **Captures**: record them again with
 
    ```sh

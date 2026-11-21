@@ -71,7 +71,6 @@ The update job reads public sources only: the framework repository through the G
 
 | Field of `live.json` | Read from | Shown in | What changes on the page |
 | --- | --- | --- | --- |
-| `trunk` | Last commit of `dev/trunk` | Code sections | The commit the shown code comes from |
 | `published` | crates.io, crate `termoxide` | Hero | "Not published yet" becomes "`termoxide` X.Y on crates.io" |
 | `rsxMerged` | Whether `demos/external_app_rsx/src/main.rs` exists on `dev/trunk` | Hero, Write this | The "rsx! in review" label and caption change once it is merged |
 | `inReview` | Open pull requests of the framework (rule in section 5) | Status, "In review" | One row per feature, with its number of open pull requests |
@@ -158,12 +157,11 @@ There is never more than one data PR open, because the branch name is fixed.
 
 ## 7. The code PR
 
-When a copied file differs from its source, the job writes it on the branch `chore/auto-update/code`, in a commit `chore: copy the framework code shown on the page`, and opens or updates the pull request. **It never merges it.**
+When a copied file differs from its source, the job writes it on the branch `chore/auto-update/code`, in a commit `chore: copy the framework code shown on the page`, and opens or updates the pull request, whose description names the framework commit the files were copied from. **It never merges it.**
 
 The sections that show code pick lines by number, and fold some of them. A new version of a file can shift those lines, so a person checks, before merging:
 
 - `from`, `to` and `folds` in `src/components/sections/WriteThis.astro` and `src/components/sections/Input.astro` still point at the right lines;
-- the commit named in the section matches;
 - the Cloudflare Pages preview of the branch (linked in the pull request) shows the code as expected.
 
 ## 8. The Monday report
