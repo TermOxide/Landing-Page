@@ -1,6 +1,8 @@
-// Items of the Status section, from 03-art-direction-brief.md. Move an item
-// when its pull requests are merged. Text between backticks shows as code.
-// Planned items have no link: nothing exists yet to point to.
+// Items of the Status section, from 03-art-direction-brief.md. Text between
+// backticks shows as code. "In review" comes from src/data/live.json, written
+// by scripts/update/collect.ts; move a feature that leaves it to "Works today"
+// by hand. Planned items have no link: nothing exists yet to point to.
+import live from "./live.json" with { type: "json" };
 
 export interface StatusItem {
   text: string;
@@ -17,6 +19,14 @@ export interface StatusGroup {
 }
 
 const repository = "https://github.com/TermOxide/TermOxide";
+
+// One feature under review, as scripts/update/collect.ts writes it.
+interface FeatureInReview {
+  name: string;
+  count: number;
+  first: number;
+}
+const inReview = live.inReview as FeatureInReview[];
 
 export const status: StatusGroup[] = [
   {
@@ -43,11 +53,12 @@ export const status: StatusGroup[] = [
     id: "review",
     tone: "review",
     title: "In review",
-    items: [
-      { text: "`rsx!` macro", href: `${repository}/pull/204`, where: "PRs #202 to #206" },
-      { text: "`Button` and `ProgressBar` components", href: `${repository}/pull/200`, where: "PRs #199 to #201" },
-      { text: "Hot reload", href: `${repository}/pull/197`, where: "PRs #196, #197, #208" },
-    ],
+    // Each feature links to the first pull request of its stack.
+    items: inReview.map(({ name, count, first }) => ({
+      text: name,
+      href: `${repository}/pull/${first}`,
+      where: `${count} open PRs, from #${first}`,
+    })),
   },
   {
     // dev/trunk has a taffy layout engine behind a feature flag, not wired to
