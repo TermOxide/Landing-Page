@@ -1,18 +1,65 @@
-# Placeholder for the Page upkeep workflow (docs/page-upkeep.md). GitHub only
-# offers a manual run for a workflow whose file is on the default branch, main;
-# this file puts it there so the real one can be tried on its branch with
-#   gh workflow run page-upkeep.yml --ref <branch>
-# before it replaces this file. It does nothing.
+# Keeps the facts the page states in step with TermOxide/TermOxide
+# (docs/page-upkeep.md). The update job reads the framework, merges the new
+# src/data/live.json through a data pull request once the page checks pass,
+# and proposes the copied framework code in a code pull request that a person
+# merges. Scheduled runs and the framework's signal only use the copy of this
+# file on main.
 name: Page upkeep
 
 on:
+  repository_dispatch:
+    types: [framework-changed]
+  schedule:
+    # Mondays, 06:17 UTC: GitHub delays runs queued at the start of the hour.
+    - cron: "17 6 * * 1"
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Open or update the pull requests, but merge nothing
+        type: boolean
+        default: false
+
+# One run at a time. A newer run replaces one still waiting, which loses
+# nothing: every run reads the framework again.
+concurrency:
+  group: page-upkeep
 
 permissions: {}
 
 jobs:
-  placeholder:
+  update:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
     steps:
-      - run: |
-          echo "Placeholder: the real Page upkeep workflow is not on main yet."
+      - uses: actions/checkout@v6
+        with:
+          # The data PR is rebased on main when main changed live.json.
+          fetch-depth: 0
+
+      # pnpm's version comes from packageManager in package.json.
+      - uses: pnpm/action-setup@v6
+        with:
+          cache: true
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Read the facts and copy the code from the framework
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/update/collect.ts > "$RUNNER_TEMP/sources.md"
+
+      - name: Open, update or merge the pull requests
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # Empty on the signal and the schedule: a real run.
+          DRY_RUN: ${{ inputs.dry_run || false }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          scripts/update/publish.sh "$RUNNER_TEMP/sources.md"

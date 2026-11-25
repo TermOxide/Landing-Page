@@ -2,7 +2,7 @@
 
 How the landing page stays true to the framework without anyone editing it by hand, and what is still left to a person.
 
-Status: designed, not built yet (Jira EIP-25). This file describes the target; it changes with the code.
+Status: partly built (Jira EIP-25): the update job runs; the Monday report and the framework's signal are not written yet. This file describes the target; it changes with the code.
 
 ## 1. In short
 
@@ -53,7 +53,7 @@ Data that a script can check (counts, versions, states) is updated and merged wi
 | --- | --- | --- |
 | Signal from the framework | A push to `dev/trunk`; a pull request opened, closed, reopened or renamed (a new title can move it to another feature) | Most changes, within a minute |
 | Weekly cron | Every Monday (time to set when the workflow is written) | What the signal misses (below) |
-| By hand | Actions tab → Page upkeep → Run workflow | Testing, or an update wanted right away |
+| By hand | Actions tab → Page upkeep → Run workflow, with an optional dry run that merges nothing | Testing, or an update wanted right away |
 
 What the signal misses, so the cron catches it up to a week later:
 
@@ -235,11 +235,17 @@ A GitHub App could replace the personal token later without any change on this s
 
 ## 13. Running it by hand
 
-- **On GitHub**: Actions tab → Page upkeep → Run workflow, on `main`.
+- **On GitHub**: Actions tab → Page upkeep → Run workflow, on `main`. Tick "dry run" to open or update the pull requests without merging the data PR. To try a changed workflow before it reaches `main`, run it on its branch:
+
+  ```sh
+  gh workflow run page-upkeep.yml --ref <branch> -f dry_run=true
+  ```
+
+  GitHub only starts a workflow by hand when a file of that name is on `main`, the default branch (GitHub docs, "Events that trigger workflows", `workflow_dispatch`).
 - **Locally**, from the repository root, with Node 24 and `tar`:
 
   ```sh
   node scripts/update/collect.ts
   ```
 
-  It rewrites `src/data/live.json` and the copies in `src/data/code/`, or writes nothing and prints why. `git diff` then shows what changed. `GH_TOKEN` or `GITHUB_TOKEN`, when set, raises the GitHub API rate limit.
+  It rewrites `src/data/live.json` and the copies in `src/data/code/` and prints the framework commits the copies come from, or writes nothing and prints why. `git diff` then shows what changed. `GH_TOKEN` or `GITHUB_TOKEN`, when set, raises the GitHub API rate limit.
