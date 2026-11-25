@@ -1,0 +1,18 @@
+# Placeholder for the Page upkeep workflow (docs/page-upkeep.md). GitHub only
+# offers a manual run for a workflow whose file is on the default branch, main;
+# this file puts it there so the real one can be tried on its branch with
+#   gh workflow run page-upkeep.yml --ref <branch>
+# before it replaces this file. It does nothing.
+name: Page upkeep
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  placeholder:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "Placeholder: the real Page upkeep workflow is not on main yet."
