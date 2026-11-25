@@ -1,6 +1,9 @@
 // Facts shown on the page. Refresh before the switch-over.
 
-export const testsOnTrunk = 278;
+// The Hero shows it followed by "+": a floor, the cargo test count rounded
+// down to a multiple of 50 (461 tests on dev/trunk at 42372fc). Raise it when
+// scripts/freshness/check.sh reports that the test markers grew by half.
+export const testsOnTrunk = 450;
 
 export const links = {
   repository: "https://github.com/TermOxide/TermOxide",

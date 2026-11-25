@@ -56,7 +56,7 @@ scripts/freshness/check.sh
 
 It prints nothing while the page is still true. Before a release of the page:
 
-1. **Test count**: update `testsOnTrunk` in `src/data/facts.ts`.
+1. **Test count**: the Hero shows `testsOnTrunk` (in `src/data/facts.ts`) followed by "+". Raise it, rounded down to a multiple of 50, when the check reports that the test markers grew by half.
 2. **Code**: if a demo or `event.rs` changed, copy the new file into `src/data/code/`, update the commit named in the section that shows it, and check the line numbers and folds still match.
 3. **Captures**: record them again with
 
