@@ -8,6 +8,9 @@
 // Needs node 24 (it runs this file without a build step) and tar. GH_TOKEN or
 // GITHUB_TOKEN, when set, raises the GitHub API rate limit; every source is
 // public. What each field means: docs/page-upkeep.md, sections 4 and 5.
+//
+// Prints, for the code pull request, the framework commits the copies come
+// from (docs/page-upkeep.md, section 7).
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -158,9 +161,14 @@ function versionsOn(trunk: string, crates: string[]): Record<string, string> {
   return versions;
 }
 
-async function downloadTrunk(folder: string) {
-  const response = await get(`https://codeload.github.com/${repo}/tar.gz/refs/heads/dev/trunk`);
-  if (response.status === 404) throw new Error(`dev/trunk of ${repo} answered 404 Not Found`);
+// The commit dev/trunk points at, read once so that every file comes from it.
+async function trunkCommit(): Promise<string> {
+  return (await getJson<{ sha: string }>(`https://api.github.com/repos/${repo}/commits/dev/trunk`)).sha;
+}
+
+async function downloadTrunk(folder: string, commit: string) {
+  const response = await get(`https://codeload.github.com/${repo}/tar.gz/${commit}`);
+  if (response.status === 404) throw new Error(`commit ${commit} of ${repo} answered 404 Not Found`);
   const archive = Buffer.from(await response.arrayBuffer());
   execFileSync("tar", ["xz", "-C", folder, "--strip-components=1"], { input: archive });
 }
@@ -177,23 +185,25 @@ async function demosOnMain(): Promise<boolean> {
   return response.status !== 404;
 }
 
-// The rsx! demo from its open pull request, or from dev/trunk once merged.
-async function rsxSource(trunk: string): Promise<string> {
+// The rsx! demo from its open pull request, or from dev/trunk once merged,
+// with the commit it was read from (null: the dev/trunk commit).
+async function rsxSource(trunk: string): Promise<{ text: string; commit: string | null }> {
   const pull = await getJson<Pull>(`https://api.github.com/repos/${repo}/pulls/${rsxPull}`);
   if (pull.state === "open") {
     const response = await get(`https://raw.githubusercontent.com/${repo}/${pull.head.sha}/${rsxPath}`);
     if (response.status === 404) throw new Error(`${rsxPath} is missing from PR #${rsxPull}.`);
-    return await response.text();
+    return { text: await response.text(), commit: pull.head.sha };
   }
   const onTrunk = join(trunk, rsxPath);
   if (!existsSync(onTrunk)) throw new Error(`PR #${rsxPull} is closed and ${rsxPath} is not on dev/trunk.`);
-  return readFileSync(onTrunk, "utf8");
+  return { text: readFileSync(onTrunk, "utf8"), commit: null };
 }
 
 async function main() {
   const trunk = mkdtempSync(join(tmpdir(), "termoxide-trunk-"));
   try {
-    await downloadTrunk(trunk);
+    const commit = await trunkCommit();
+    await downloadTrunk(trunk, commit);
     const previous = JSON.parse(readFileSync(livePath, "utf8"));
 
     const live = {
@@ -203,7 +213,8 @@ async function main() {
       inReview: inReview(await openPulls()),
       versions: versionsOn(trunk, Object.keys(previous.versions)),
     };
-    const code: Record<string, string> = { "external_app_rsx.rs": await rsxSource(trunk) };
+    const rsx = await rsxSource(trunk);
+    const code: Record<string, string> = { "external_app_rsx.rs": rsx.text };
     for (const [copy, source] of Object.entries(copies)) {
       const path = join(trunk, source);
       if (!existsSync(path)) throw new Error(`${source} no longer exists on dev/trunk.`);
@@ -213,6 +224,14 @@ async function main() {
     // Every source answered: write.
     writeFileSync(livePath, `${JSON.stringify(live, null, 2)}\n`);
     for (const [copy, text] of Object.entries(code)) writeFileSync(join("src/data/code", copy), text);
+
+    const site = `https://github.com/${repo}`;
+    console.log(`Copied from dev/trunk at [\`${commit.slice(0, 7)}\`](${site}/commit/${commit}).`);
+    if (rsx.commit) {
+      console.log(
+        `\`external_app_rsx.rs\` from PR #${rsxPull} at [\`${rsx.commit.slice(0, 7)}\`](${site}/commit/${rsx.commit}).`,
+      );
+    }
   } finally {
     rmSync(trunk, { recursive: true, force: true });
   }
