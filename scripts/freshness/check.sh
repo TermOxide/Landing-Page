@@ -108,6 +108,6 @@ fi
 if gh api "repos/$repo/contents/demos?ref=main" --silent 2>/dev/null; then
   stale "\`main\` now has \`demos/\`: set \`demosOnMain\` to \`true\` in src/data/live.json (README, Keeping the page true, step 4)."
 fi
-if curl -sfI -m 10 https://docs.termoxide.dev >/dev/null; then
-  stale "docs.termoxide.dev is online: add the Docs link to \`nav\` in src/data/facts.ts."
+if ! curl -sfI -m 10 https://docs.termoxide.dev >/dev/null; then
+  stale "docs.termoxide.dev does not answer: the Docs link in \`nav\` (src/data/facts.ts) leads nowhere."
 fi
