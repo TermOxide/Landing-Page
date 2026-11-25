@@ -66,4 +66,3 @@ It prints nothing while the page is still true. Before a release of the page:
 
    It needs `cargo`, [VHS](https://github.com/charmbracelet/vhs) and `python3`. The `ticks:` counter depends on timing, so check that the light and dark stills show the same value, and that the alt texts in `src/data/captures.ts` describe what the captures show.
 4. **Clone command**: the Write this section clones `--branch dev/trunk` because `main` has no `demos/` folder. Set `demosOnMain` to `true` in `src/data/live.json` once `main` has it.
-5. **Navigation**: a Docs link goes into `nav` in `src/data/facts.ts` once docs.termoxide.dev is online.
