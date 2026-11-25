@@ -226,10 +226,10 @@ async function main() {
     for (const [copy, text] of Object.entries(code)) writeFileSync(join("src/data/code", copy), text);
 
     const site = `https://github.com/${repo}`;
-    console.log(`Copied from dev/trunk at [\`${commit.slice(0, 7)}\`](${site}/commit/${commit}).`);
+    console.log(`- Copied from dev/trunk at [\`${commit.slice(0, 7)}\`](${site}/commit/${commit}).`);
     if (rsx.commit) {
       console.log(
-        `\`external_app_rsx.rs\` from PR #${rsxPull} at [\`${rsx.commit.slice(0, 7)}\`](${site}/commit/${rsx.commit}).`,
+        `- \`external_app_rsx.rs\` from PR #${rsxPull} at [\`${rsx.commit.slice(0, 7)}\`](${site}/commit/${rsx.commit}).`,
       );
     }
   } finally {

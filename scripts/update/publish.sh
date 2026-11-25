@@ -55,7 +55,7 @@ push() {
 ### Data PR (section 6)
 
 data_pr=$(open_pr "$data_branch")
-if [[ -z $data_pr ]] && cmp -s "$collected/live.json" src/data/live.json; then
+if [[ -z $data_pr ]] && git show origin/main:src/data/live.json | cmp -s "$collected/live.json" -; then
   echo "Data: live.json matches main, nothing to do."
 else
   switch_to "$data_branch" "$data_pr"
