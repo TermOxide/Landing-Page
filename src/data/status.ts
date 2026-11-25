@@ -37,6 +37,11 @@ export const status: StatusGroup[] = [
         href: `${repository}/tree/dev/trunk/crates/termoxide`,
         where: "crates/termoxide",
       },
+      {
+        text: "Hot reload: `termoxide run` rebuilds the app when its sources change and keeps its state",
+        href: `${repository}/tree/dev/trunk/crates/termoxide_hot_reload`,
+        where: "crates/termoxide_hot_reload",
+      },
     ],
   },
   {
@@ -45,9 +50,7 @@ export const status: StatusGroup[] = [
     title: "In review",
     items: [
       { text: "`rsx!` macro", href: `${repository}/pull/204`, where: "PRs #202 to #206" },
-      { text: "`Button` and `ProgressBar` components", href: `${repository}/pull/200`, where: "PRs #199 to #201" },
-      { text: "Hot reload", href: `${repository}/pull/197`, where: "PRs #196, #197, #208" },
-    ],
+      { text: "`Button` and `ProgressBar` components", href: `${repository}/pull/200`, where: "PRs #199 to #201" },    ],
   },
   {
     // dev/trunk has a taffy layout engine behind a feature flag, not wired to
