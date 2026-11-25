@@ -27,7 +27,7 @@ const watchAttributes = { ...linkAttributes(links.repository), "aria-describedby
 
   <ul class="labels" aria-label="Project status">
     {published ? <li><Label tone="works"><code>termoxide</code> {publishedShort} on crates.io</Label></li> : <li><Label tone="planned">Not published yet</Label></li>}
-    <li><Label tone="works">{testsOnTrunk} tests on dev/trunk</Label></li>
+    <li><Label tone="works">{testsOnTrunk}+ tests on dev/trunk</Label></li>
     {!live.rsxMerged && <li><Label tone="review"><code>rsx!</code> in review</Label></li>}
     <li><Label tone="fact">Rust</Label></li>
     <li><Label tone="fact" href={links.license}>BSD-2-Clause</Label></li>

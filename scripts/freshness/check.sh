@@ -93,14 +93,15 @@ if [[ -n $trunk ]]; then
     done
 fi
 
-# 4. Test count. Counting #[test] markers is not the cargo test count, so the
-# check compares with the marker count taken when testsOnTrunk was set:
-# 317 markers for 278 tests, dev/trunk at 0cc8506d. Update both together.
-markers_when_counted=317
+# 4. Test count. The Hero shows a floor ("450+"), true while tests are only
+# added, so the check speaks only once the #[test] markers have grown by half
+# since it was set: 463 markers for 461 tests, dev/trunk at 42372fc. Update
+# both together.
+markers_when_counted=463
 if [[ -n $trunk ]]; then
   markers=$(grep -rhoE '#\[(tokio::)?test' --include='*.rs' "$trunk" | wc -l)
-  if ((markers != markers_when_counted)); then
-    stale "dev/trunk now has $markers test markers against $markers_when_counted when \`testsOnTrunk\` was set: run cargo test, update \`testsOnTrunk\` in src/data/facts.ts and \`markers_when_counted\` in this script."
+  if ((markers * 2 >= markers_when_counted * 3)); then
+    stale "dev/trunk now has $markers test markers, half again the $markers_when_counted counted when \`testsOnTrunk\` was set: run cargo test, raise \`testsOnTrunk\` in src/data/facts.ts and update \`markers_when_counted\` in this script."
   fi
 fi
 
