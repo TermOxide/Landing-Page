@@ -122,7 +122,14 @@ rm -rf src/data/code
 cp -r "$collected/code" src/data/code
 git add -A src/data/code
 
-if git diff --cached --quiet; then
+if [[ -n $code_pr ]] && git diff --quiet origin/main -- src/data/code &&
+  git diff --quiet "$(git merge-base origin/main HEAD)" -- . ':(exclude)src/data/code'; then
+  # The copies are back to what main shows and nobody added fixes on the
+  # branch: the pull request has nothing left to show.
+  gh pr close "$code_pr" --comment "main already holds these copies ([run]($run_url))."
+  git push -q origin --delete "$code_branch"
+  echo "Code: PR #$code_pr closed, main already holds these copies."
+elif git diff --cached --quiet; then
   if [[ -n $code_pr ]]; then
     echo "Code: PR #$code_pr already holds these copies."
   else

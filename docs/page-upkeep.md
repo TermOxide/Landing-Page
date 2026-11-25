@@ -157,7 +157,7 @@ There is never more than one data PR open, because the branch name is fixed.
 
 ## 7. The code PR
 
-When a copied file differs from its source, the job writes it on the branch `chore/auto-update/code`, in a commit `chore: copy the framework code shown on the page`, and opens or updates the pull request, whose description names the framework commit the files were copied from. **It never merges it.**
+When a copied file differs from its source, the job writes it on the branch `chore/auto-update/code`, in a commit `chore: copy the framework code shown on the page`, and opens or updates the pull request, whose description names the framework commit the files were copied from. **It never merges it.** When the copies match `main` again and nobody added a commit of their own on the branch, it closes the pull request with a comment and deletes the branch.
 
 The sections that show code pick lines by number, and fold some of them. A new version of a file can shift those lines, so a person checks, before merging:
 
