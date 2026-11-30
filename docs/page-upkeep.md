@@ -91,7 +91,7 @@ The update job reads public sources only: the framework repository through the G
 | `versions` | Every `Cargo.toml` of `dev/trunk` | Built on | Versions follow the framework (`0.9.2` shows as `0.9`) |
 | `demosOnMain` | Whether `main` of the framework has a `demos/` folder | Write this | The clone command drops `--branch dev/trunk` |
 
-The test count is not in this file: the Hero shows a fixed "250+ tests" written by hand in `src/data/facts.ts` (see section 9).
+The test count is not in this file: the Hero shows a floor, "450+ tests", written by hand in `src/data/facts.ts` (see section 9).
 
 The update job also copies three source files, compared byte for byte:
 
@@ -203,7 +203,7 @@ A dry run writes the report on the run's page (its summary) instead of the issue
 ## 9. What stays manual
 
 - **Captures** of the demos: recorded with `scripts/captures/gen.sh <path to a TermOxide clone on dev/trunk>`; needs `cargo`, [VHS](https://github.com/charmbracelet/vhs) and `python3`. Check that the light and dark stills show the same `ticks:` value, and that the alt texts in `src/data/captures.ts` describe them.
-- **Test count**: "250+" in `src/data/facts.ts`, raised by hand to the next round number. Later, the framework is meant to send the exact count (section 12).
+- **Test count**: "450+" in `src/data/facts.ts`, the `cargo test` count rounded down to a multiple of 50, raised by hand when the Monday report says the `#[test]` markers grew by half (section 8). Later, the framework is meant to send the exact count (section 12).
 - **"Works today" and "Planned"** rows in `src/data/status.ts`.
 - **Docs link** in `nav` of `src/data/facts.ts`, once the team wants it.
 - **Merging the code PR** (section 7).
@@ -248,7 +248,7 @@ A GitHub App could replace the personal token later without any change on this s
 
 ## 12. Planned changes
 
-- **Exact test count**: sent by the framework, for example from its coverage job, which already runs the tests on each push to `dev/trunk`. It would replace "250+".
+- **Exact test count**: sent by the framework, for example from its coverage job, which already runs the tests on each push to `dev/trunk`. It would replace "450+".
 - **Epics in "In review"**: once the team applies labels reliably (section 5).
 - **GitHub App** instead of a personal token: no person attached and short-lived tokens.
 
