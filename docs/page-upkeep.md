@@ -49,6 +49,20 @@ Data that a script can check (counts, versions, states) is updated and merged wi
 
 ## 3. What starts an update
 
+No start carries data: the signal only says that something changed, and each update job reads the framework again. What differs is which jobs run.
+
+```mermaid
+flowchart TD
+  subgraph FW["TermOxide/TermOxide"]
+    E["push to dev/trunk, or a pull request<br/>opened, closed, reopened or renamed"] --> N["notify-landing.yml"]
+  end
+  N -- "repository_dispatch<br/>type framework-changed, no data" --> A["update job only"]
+  S["schedule: Mondays 06:17 UTC<br/>no data"] --> B["update job, then report job"]
+  H["workflow_dispatch: Run workflow<br/>one input, dry_run"] --> C["update job, then report job"]
+  C -. "dry_run ticked" .-> D["merges nothing,<br/>report on the run page,<br/>issue left alone"]
+  A & B & C -. "each update job reads<br/>the framework again" .-> G["GitHub API, crates.io"]
+```
+
 | Start | When | Covers |
 | --- | --- | --- |
 | Signal from the framework | A push to `dev/trunk`; a pull request opened, closed, reopened or renamed (a new title can move it to another feature) | Most changes, within a minute |
