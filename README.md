@@ -40,7 +40,7 @@ public/
 scripts/captures/     records the captures (see below)
 ```
 
-The files in `src/data/code/` are exact copies of files from the TermOxide repository and are never edited by hand, so the page only shows code that exists in the framework. The component that shows each file says which commit it was copied from.
+The files in `src/data/code/` are exact copies of files from the TermOxide repository and are never edited by hand, so the page only shows code that exists in the framework.
 
 ## Deployment
 
@@ -48,16 +48,16 @@ Cloudflare Pages builds every branch pushed to GitHub. Each build gets its own p
 
 ## Keeping the page true
 
-The page states facts about the framework, so some of them go stale. Each Monday, the `Page freshness` workflow compares them with TermOxide/TermOxide and keeps one open issue, labelled `page-freshness`, that lists what to update. It never changes the page. The automatic updates planned in Jira EIP-25 are described in [docs/page-upkeep.md](docs/page-upkeep.md). To run the same check locally:
+The page states facts about the framework, so some of them go stale. The `Page upkeep` workflow updates most of them from TermOxide/TermOxide and, each Monday, keeps one open issue, labelled `page-upkeep`, listing what waits for a person ([docs/page-upkeep.md](docs/page-upkeep.md)). To print that list locally:
 
 ```sh
-scripts/freshness/check.sh
+scripts/update/report.sh
 ```
 
-It prints nothing while the page is still true. Before a release of the page:
+It prints nothing while nothing waits. Before a release of the page:
 
 1. **Test count**: the Hero shows `testsOnTrunk` (in `src/data/facts.ts`) followed by "+". Raise it, rounded down to a multiple of 50, when the check reports that the test markers grew by half.
-2. **Code**: if a demo or `event.rs` changed, copy the new file into `src/data/code/`, update the commit named in the section that shows it, and check the line numbers and folds still match.
+2. **Code**: if a demo or `event.rs` changed, copy the new file into `src/data/code/` and check the line numbers and folds still match.
 3. **Captures**: record them again with
 
    ```sh

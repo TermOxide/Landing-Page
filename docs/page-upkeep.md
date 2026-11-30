@@ -2,7 +2,7 @@
 
 How the landing page stays true to the framework without anyone editing it by hand, and what is still left to a person.
 
-Status: designed, not built yet (Jira EIP-25). This file describes the target; it changes with the code.
+Status: partly built (Jira EIP-25): the update job and the Monday report run; the framework's signal is not written yet. This file describes the target; it changes with the code.
 
 ## 1. In short
 
@@ -49,11 +49,25 @@ Data that a script can check (counts, versions, states) is updated and merged wi
 
 ## 3. What starts an update
 
+No start carries data: the signal only says that something changed, and each update job reads the framework again. What differs is which jobs run.
+
+```mermaid
+flowchart TD
+  subgraph FW["TermOxide/TermOxide"]
+    E["push to dev/trunk, or a pull request<br/>opened, closed, reopened or renamed"] --> N["notify-landing.yml"]
+  end
+  N -- "repository_dispatch<br/>type framework-changed, no data" --> A["update job only"]
+  S["schedule: Mondays 06:17 UTC<br/>no data"] --> B["update job, then report job"]
+  H["workflow_dispatch: Run workflow<br/>one input, dry_run"] --> C["update job, then report job"]
+  C -. "dry_run ticked" .-> D["merges nothing,<br/>report on the run page,<br/>issue left alone"]
+  A & B & C -. "each update job reads<br/>the framework again" .-> G["GitHub API, crates.io"]
+```
+
 | Start | When | Covers |
 | --- | --- | --- |
 | Signal from the framework | A push to `dev/trunk`; a pull request opened, closed, reopened or renamed (a new title can move it to another feature) | Most changes, within a minute |
 | Weekly cron | Every Monday (time to set when the workflow is written) | What the signal misses (below) |
-| By hand | Actions tab → Page upkeep → Run workflow | Testing, or an update wanted right away |
+| By hand | Actions tab → Page upkeep → Run workflow, with an optional dry run that merges nothing and leaves the report issue alone | Testing, or an update wanted right away |
 
 What the signal misses, so the cron catches it up to a week later:
 
@@ -71,7 +85,6 @@ The update job reads public sources only: the framework repository through the G
 
 | Field of `live.json` | Read from | Shown in | What changes on the page |
 | --- | --- | --- | --- |
-| `trunk` | Last commit of `dev/trunk` | Code sections | The commit the shown code comes from |
 | `published` | crates.io, crate `termoxide` | Hero | "Not published yet" becomes "`termoxide` X.Y on crates.io" |
 | `rsxMerged` | Whether `demos/external_app_rsx/src/main.rs` exists on `dev/trunk` | Hero, Write this | The "rsx! in review" label and caption change once it is merged |
 | `inReview` | Open pull requests of the framework (rule in section 5) | Status, "In review" | One row per feature, with its number of open pull requests |
@@ -158,30 +171,34 @@ There is never more than one data PR open, because the branch name is fixed.
 
 ## 7. The code PR
 
-When a copied file differs from its source, the job writes it on the branch `chore/auto-update/code`, in a commit `chore: copy the framework code shown on the page`, and opens or updates the pull request. **It never merges it.**
+When a copied file differs from its source, the job writes it on the branch `chore/auto-update/code`, in a commit `chore: copy the framework code shown on the page`, and opens or updates the pull request, whose description names the framework commit the files were copied from. **It never merges it.** When the copies match `main` again and nobody added a commit of their own on the branch, it closes the pull request with a comment and deletes the branch.
 
 The sections that show code pick lines by number, and fold some of them. A new version of a file can shift those lines, so a person checks, before merging:
 
 - `from`, `to` and `folds` in `src/components/sections/WriteThis.astro` and `src/components/sections/Input.astro` still point at the right lines;
-- the commit named in the section matches;
 - the Cloudflare Pages preview of the branch (linked in the pull request) shows the code as expected.
 
 ## 8. The Monday report
 
-The report job runs every Monday after the update, and by hand. It keeps **one** open issue, labelled `page-upkeep`, listing everything that waits for a person, as checkboxes. When nothing is left, it closes the issue; the next problem opens a new one.
+The report job runs every Monday after the update, and by hand. It keeps **one** open issue, labelled `page-upkeep` and titled "Page upkeep: waiting for a person", listing everything that waits for a person, as checkboxes. When nothing is left, it closes the issue; the next problem opens a new one. The list comes from `scripts/update/report.sh`, which also runs locally (section 13).
 
 It lists:
 
 - dead links on the page (checked with lychee);
-- `docs.termoxide.dev` online while the page has no Docs link;
+- `docs.termoxide.dev` not answering, while the navigation links to it;
 - a pull request listed under "Works today" that is no longer merged;
 - a feature that left "In review" since last week, to move to "Works today" by hand;
 - the source of the mouse demo changed, so its capture should be recorded again;
+- the `#[test]` markers on `dev/trunk` grew by half since the test label was set, so the label can be raised;
 - the update job failed since last Monday;
 - a data PR left open by a failed check;
 - a code PR waiting for a review.
 
 The issue updates itself: a checkbox disappears on the Monday after its cause is gone. Ticking it by hand changes nothing.
+
+"Since last week" starts when the report job of the previous Monday run started, or 7 days ago when there is none. A feature that left "In review" is found by comparing the "In review" list of `live.json` on `main` at that moment with today's, so its line shows for one week.
+
+A dry run writes the report on the run's page (its summary) instead of the issue.
 
 ## 9. What stays manual
 
@@ -237,5 +254,25 @@ A GitHub App could replace the personal token later without any change on this s
 
 ## 13. Running it by hand
 
-- **On GitHub**: Actions tab → Page upkeep → Run workflow, on `main`.
-- **Locally**: (commands added with the scripts).
+- **On GitHub**: Actions tab → Page upkeep → Run workflow, on `main`. Tick "dry run" to open or update the pull requests without merging the data PR, and to read the report on the run's page without changing the issue. To try a changed workflow before it reaches `main`, run it on its branch:
+
+  ```sh
+  gh workflow run page-upkeep.yml --ref <branch> -f dry_run=true
+  ```
+
+  GitHub only starts a workflow by hand when a file of that name is on `main`, the default branch (GitHub docs, "Events that trigger workflows", `workflow_dispatch`).
+- **Locally**, from the repository root, with Node 24 and `tar`:
+
+  ```sh
+  node scripts/update/collect.ts
+  ```
+
+  It rewrites `src/data/live.json` and the copies in `src/data/code/` and prints the framework commits the copies come from, or writes nothing and prints why. `git diff` then shows what changed. `GH_TOKEN` or `GITHUB_TOKEN`, when set, raises the GitHub API rate limit.
+
+  The report, with `git`, `curl`, `tar`, Node 24 and `gh` logged in:
+
+  ```sh
+  scripts/update/report.sh
+  ```
+
+  It prints the issue's text, or nothing when nothing waits. It only reads; without lychee's output it leaves the links out.

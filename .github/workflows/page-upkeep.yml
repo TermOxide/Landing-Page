@@ -1,18 +1,149 @@
-# Placeholder for the Page upkeep workflow (docs/page-upkeep.md). GitHub only
-# offers a manual run for a workflow whose file is on the default branch, main;
-# this file puts it there so the real one can be tried on its branch with
-#   gh workflow run page-upkeep.yml --ref <branch>
-# before it replaces this file. It does nothing.
+# Keeps the facts the page states in step with TermOxide/TermOxide
+# (docs/page-upkeep.md). The update job reads the framework, merges the new
+# src/data/live.json through a data pull request once the page checks pass,
+# and proposes the copied framework code in a code pull request that a person
+# merges. The report job, on Mondays and by hand, keeps one issue listing what
+# waits for a person. Scheduled runs and the framework's signal only use the
+# copy of this file on main.
 name: Page upkeep
 
 on:
+  repository_dispatch:
+    types: [framework-changed]
+  schedule:
+    # Mondays, 06:17 UTC: GitHub delays runs queued at the start of the hour.
+    - cron: "17 6 * * 1"
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Open or update the pull requests, but merge nothing and leave the report issue alone
+        type: boolean
+        default: false
+
+# One run at a time. A newer run replaces one still waiting, which loses
+# nothing: every run reads the framework again.
+concurrency:
+  group: page-upkeep
 
 permissions: {}
 
 jobs:
-  placeholder:
+  update:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
     steps:
-      - run: |
-          echo "Placeholder: the real Page upkeep workflow is not on main yet."
+      - uses: actions/checkout@v6
+        with:
+          # The data PR is rebased on main when main changed live.json.
+          fetch-depth: 0
+
+      # pnpm's version comes from packageManager in package.json.
+      - uses: pnpm/action-setup@v6
+        with:
+          cache: true
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Read the facts and copy the code from the framework
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/update/collect.ts > "$RUNNER_TEMP/sources.md"
+
+      - name: Open, update or merge the pull requests
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # Empty on the signal and the schedule: a real run.
+          DRY_RUN: ${{ inputs.dry_run || false }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          scripts/update/publish.sh "$RUNNER_TEMP/sources.md"
+
+  report:
+    # After the update, even a failed one, which it reports. Not on the
+    # framework's signal (docs/page-upkeep.md, section 8).
+    needs: update
+    if: ${{ !cancelled() && github.event_name != 'repository_dispatch' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          # The newest commit of the branch, which holds the data the update
+          # may just have merged, and the history of main for "In review".
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      # pnpm's version comes from packageManager in package.json.
+      - uses: pnpm/action-setup@v6
+        with:
+          cache: true
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm build
+
+      - name: Check the links of the built page
+        id: lychee
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --no-progress --root-dir ${{ github.workspace }}/dist dist
+          fail: false
+          jobSummary: false
+          output: ${{ runner.temp }}/links.md
+
+      - name: List what waits for a person
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LINKS_EXIT: ${{ steps.lychee.outputs.exit_code }}
+          LINKS_REPORT: ${{ runner.temp }}/links.md
+          UPDATE_RESULT: ${{ needs.update.result }}
+        run: scripts/update/report.sh > "$RUNNER_TEMP/report.md"
+
+      # A dry run shows the report on the run's page and leaves the issue.
+      - name: Show the report
+        if: ${{ inputs.dry_run }}
+        run: |
+          if [[ -s $RUNNER_TEMP/report.md ]]; then
+            cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Nothing waits for a person." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Open, update or close the issue
+        if: ${{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Page upkeep: waiting for a person"
+          label=page-upkeep
+          body=$RUNNER_TEMP/report.md
+
+          gh label create "$label" --force --color FBCA04 --description "What the Page upkeep workflow leaves for a person"
+          number=$(gh issue list --state open --label "$label" --json number --jq '.[0].number // empty')
+
+          # GitHub runs this step with bash -e, so no bare "test && command"
+          # as a last line: a false test would fail the step.
+          if [[ ! -s $body ]]; then
+            if [[ -n $number ]]; then
+              gh issue close "$number" --comment "Nothing waits for a person any more."
+            fi
+          elif [[ -z $number ]]; then
+            gh issue create --title "$title" --label "$label" --body-file "$body"
+          elif [[ $(gh issue view "$number" --json body --jq .body) != "$(cat "$body")" ]]; then
+            gh issue edit "$number" --body-file "$body"
+          fi
