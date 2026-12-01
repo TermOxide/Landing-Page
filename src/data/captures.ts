@@ -1,12 +1,15 @@
-// Alt text of the captures. The external_app ones are shared by the hero and
-// the Write this section. They transcribe what the capture shows: update them
-// when the captures are made again.
+// The demo recording, made by scripts/captures/gen.sh, and its descriptions.
+// The Hero and Keyboard and mouse players stop on the poster frame until the
+// visitor presses play; the Write this one plays. The descriptions transcribe
+// what the recording shows: update them when it is made again.
 
-export const externalAppStillAlt =
-  "Capture of the external_app demo in a terminal, three lines: “external termoxide app”, then “ticks: 41 | key presses: 2 | last key: key none+Char('i')”, then “Controls: any key counts, q or Ctrl-C quits”.";
+export const demoCast = "/captures/hot_reload_app.cast";
 
-export const externalAppRecordingAlt =
-  "Recording of the external_app demo in a terminal: the ticks count rises on its own, then h and i are typed, key presses goes from 0 to 2 and last key shows key none+Char('i').";
+// 4 s in, after the two keys and the click.
+export const demoPoster = "npt:0:04";
 
-export const externalAppMouseStillAlt =
-  "Capture of the external_app_mouse demo in a terminal, four lines: “external termoxide app”, then “ticks: 40 | key presses: 1 | last key: key none+Char('k')”, then “last mouse event: Down(Left) at 23:2 with none”, then “Controls: any key counts, the mouse is reported, q or Ctrl-C quits”.";
+export const demoPosterAlt =
+  "Recording of the hot_reload_app demo in a terminal, stopped on four lines: “hot-reloaded termoxide app”, then “ticks: 40 | key presses: 2 | last key: key none+Char('i')”, then “last mouse event: Down(Left) at 23:2 with none”, then “Controls: any key counts, the mouse is reported, q or Ctrl-C quits”.";
+
+export const demoRecordingAlt =
+  "Recording of the hot_reload_app demo in a terminal: the ticks count rises on its own, h and i are typed and key presses goes from 0 to 2, then a click on the third line shows “last mouse event: Down(Left) at 23:2 with none”.";

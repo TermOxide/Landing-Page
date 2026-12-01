@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.2",
+    "asciinema-player": "3.19.0",
     "astro": "^6.4.8",
     "sharp": "^0.35.5",
     "shiki": "^4.0.2"

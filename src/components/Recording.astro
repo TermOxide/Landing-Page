@@ -1,0 +1,150 @@
+---
+// Recording: the demo's asciinema recording, played by asciinema-player, which
+// the build bundles with the page (no third-party server). The page sets the
+// colours: the terminal's palette follows the light and dark themes, so one
+// recording serves both. Without JavaScript, its description shows instead.
+// On narrow screens the terminal keeps a readable width and scrolls sideways
+// (E4).
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import "asciinema-player/dist/bundle/asciinema-player.css";
+import { demoCast } from "../data/captures";
+
+interface Props {
+  // What the recording shows, read by screen readers and shown without
+  // JavaScript.
+  description: string;
+  // Name of the scrolling box, read out when it scrolls sideways.
+  label: string;
+  // "npt:M:SS": the frame shown until the visitor presses play. Without it,
+  // the recording plays on its own and loops, unless the visitor asked for
+  // reduced motion.
+  poster?: string;
+}
+
+const { description, label, poster } = Astro.props;
+
+// The terminal size, from the recording's header, so the player takes its
+// final height before the recording loads. The build runs from the
+// repository root.
+const header = JSON.parse(readFileSync(join(process.cwd(), "public", demoCast), "utf8").split("\n", 1)[0]);
+---
+
+<script>
+  import * as AsciinemaPlayer from "asciinema-player";
+
+  const recordings = document.querySelectorAll<HTMLElement>(".recording[data-cast]");
+  if (recordings.length > 0) {
+    // The player measures the font when it starts, so the font loads first.
+    const font = getComputedStyle(document.documentElement).getPropertyValue("--font-mono").trim() || "monospace";
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.fonts
+      .load(`1em ${font}`)
+      .catch(() => [])
+      .then(() => {
+        for (const recording of recordings) {
+          const target = recording.querySelector<HTMLElement>(".player");
+          if (!target) continue;
+          const poster = recording.dataset.poster;
+          AsciinemaPlayer.create(recording.dataset.cast ?? "", target, {
+            cols: Number(recording.dataset.cols),
+            rows: Number(recording.dataset.rows),
+            poster,
+            autoPlay: !poster && !reducedMotion,
+            loop: !poster,
+            preload: true,
+            theme: "termoxide",
+            terminalFontFamily: font,
+            fit: "width",
+          });
+          recording.classList.add("is-live");
+        }
+      });
+  }
+</script>
+
+<div
+  class="recording"
+  data-cast={demoCast}
+  data-cols={header.width}
+  data-rows={header.height}
+  data-poster={poster}
+  data-scroll-label={label}
+>
+  <p class="description">{description}</p>
+  <div class="player"></div>
+</div>
+
+<style>
+  .recording {
+    overflow-x: auto;
+    scrollbar-color: var(--muted) var(--bg);
+  }
+
+  .player {
+    min-width: 43rem;
+  }
+
+  .description {
+    margin: 0;
+    padding: var(--space-4);
+    color: var(--muted);
+    font-size: var(--step-small);
+  }
+
+  /* Once the player runs, the description stays for screen readers only. */
+  .is-live .description {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Terminal palettes matched to the page's light and dark themes, the
+     ones the earlier VHS captures used. */
+  :global(.asciinema-player-theme-termoxide) {
+    --term-color-foreground: #1d1f23;
+    --term-color-background: #f7f7f5;
+    --term-color-0: #1d1f23;
+    --term-color-1: #b3261e;
+    --term-color-2: #3d7a2a;
+    --term-color-3: #8a6400;
+    --term-color-4: #1f5fa8;
+    --term-color-5: #7b3fa0;
+    --term-color-6: #0f6f7a;
+    --term-color-7: #e8e8e6;
+    --term-color-8: #6b6f76;
+    --term-color-9: #c9413a;
+    --term-color-10: #4f8f3a;
+    --term-color-11: #9e7600;
+    --term-color-12: #2f72bf;
+    --term-color-13: #8f53b5;
+    --term-color-14: #1a8290;
+    --term-color-15: #ffffff;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(.asciinema-player-theme-termoxide) {
+      --term-color-foreground: #d8d8d8;
+      --term-color-background: #15171b;
+      --term-color-0: #1b1d22;
+      --term-color-1: #e06c6c;
+      --term-color-2: #8cc279;
+      --term-color-3: #e3c06b;
+      --term-color-4: #6fa8dc;
+      --term-color-5: #c792ea;
+      --term-color-6: #6cc6d0;
+      --term-color-7: #d8d8d8;
+      --term-color-8: #5c6370;
+      --term-color-9: #f08080;
+      --term-color-10: #a6d98f;
+      --term-color-11: #f0d28a;
+      --term-color-12: #8fbfe8;
+      --term-color-13: #d7a8f0;
+      --term-color-14: #8ad6de;
+      --term-color-15: #f4f4f4;
+    }
+  }
+</style>

@@ -1,43 +1,25 @@
 ---
-// Terminal frame (3.5): a VHS capture inside a 4px double border, its title
-// set on the top border like a ratatui block title. The dark capture shows
-// under a dark system theme. On narrow screens the capture keeps a readable
-// width and scrolls sideways inside the frame (E4).
-import type { ImageMetadata } from "astro";
-import { getImage } from "astro:assets";
+// Terminal frame (3.5): the demo recording inside a 4px double border, its
+// title set on the top border like a ratatui block title. It stops on the
+// poster frame until the visitor presses play (Recording.astro).
+import { demoPoster } from "../data/captures";
+import Recording from "./Recording.astro";
 
 interface Props {
   title: string;
-  light: ImageMetadata;
-  dark: ImageMetadata;
-  alt: string;
-  // The hero capture is the largest element of the first screen: fetched
-  // first. Other captures wait until they come near the screen.
-  priority?: boolean;
+  description: string;
+  // Name of the recording's scrolling box, read out when it scrolls
+  // sideways. Each frame needs its own, since they share a title.
+  label: string;
   class?: string;
 }
 
-const { title, light, dark, alt, priority = false, class: className } = Astro.props;
-
-const lightImage = await getImage({ src: light, format: "webp" });
-const darkImage = await getImage({ src: dark, format: "webp" });
+const { title, description, label, class: className } = Astro.props;
 ---
 
 <figure class:list={["frame", className]}>
   <figcaption>{title}</figcaption>
-  <div class="scroller" data-scroll-label={`${title} capture`}>
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset={darkImage.src} />
-      <img
-        src={lightImage.src}
-        width={light.width}
-        height={light.height}
-        alt={alt}
-        loading={priority ? "eager" : "lazy"}
-        fetchpriority={priority ? "high" : "auto"}
-      />
-    </picture>
-  </div>
+  <Recording description={description} label={label} poster={demoPoster} />
 </figure>
 
 <style>
@@ -58,17 +40,5 @@ const darkImage = await getImage({ src: dark, format: "webp" });
     font-size: var(--step-small);
     line-height: 1.5;
     transform: translateY(-50%);
-  }
-
-  .scroller {
-    overflow-x: auto;
-    scrollbar-color: var(--muted) var(--bg);
-  }
-
-  img {
-    display: block;
-    width: 100%;
-    min-width: 43rem;
-    height: auto;
   }
 </style>

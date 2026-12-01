@@ -188,7 +188,7 @@ It lists:
 - `docs.termoxide.dev` not answering, while the navigation links to it;
 - a pull request listed under "Works today" that is no longer merged;
 - a feature that left "In review" since last week, to move to "Works today" by hand;
-- the source of the mouse demo changed, so its capture should be recorded again;
+- the source of the recorded demo changed, so its recording should be made again;
 - the `#[test]` markers on `dev/trunk` grew by half since the test label was set, so the label can be raised;
 - the update job failed since last Monday;
 - a data PR left open by a failed check;
@@ -202,7 +202,7 @@ A dry run writes the report on the run's page (its summary) instead of the issue
 
 ## 9. What stays manual
 
-- **Captures** of the demos: recorded with `scripts/captures/gen.sh <path to a TermOxide clone on dev/trunk>`; needs `cargo`, [VHS](https://github.com/charmbracelet/vhs) and `python3`. Check that the light and dark stills show the same `ticks:` value, and that the alt texts in `src/data/captures.ts` describe them.
+- **Demo recording**: made with `scripts/captures/gen.sh <path to a TermOxide clone on dev/trunk>`; needs `termoxide`, the `wasm32-wasip2` Rust target, [asciinema](https://asciinema.org) 2 and `python3`. Check that the frame the page stops on (`demoPoster` in `src/data/captures.ts`) shows what the descriptions there say.
 - **Test count**: "450+" in `src/data/facts.ts`, the `cargo test` count rounded down to a multiple of 50, raised by hand when the Monday report says the `#[test]` markers grew by half (section 8). Later, the framework is meant to send the exact count (section 12).
 - **"Works today" and "Planned"** rows in `src/data/status.ts`.
 - **Docs link** in `nav` of `src/data/facts.ts`, once the team wants it.

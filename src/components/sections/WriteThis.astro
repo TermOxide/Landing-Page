@@ -7,16 +7,14 @@
 // From src/data/live.json: once termoxide_cli is on crates.io, it installs
 // from there instead of the repository; once main has the demos, the clone
 // command drops --branch dev/trunk.
-import { getImage } from "astro:assets";
-import darkStill from "../../assets/captures/external_app-dark.png";
-import lightStill from "../../assets/captures/external_app-light.png";
-import { externalAppRecordingAlt, externalAppStillAlt } from "../../data/captures";
+import { demoRecordingAlt } from "../../data/captures";
 import source from "../../data/code/hot_reload_app.rs?raw";
 import { linkAttributes, links } from "../../data/facts";
 import live from "../../data/live.json";
 import CodeBlock from "../CodeBlock.astro";
 import CommandBlock from "../CommandBlock.astro";
 import Label from "../Label.astro";
+import Recording from "../Recording.astro";
 
 const file = "demos/hot_reload_app/src/lib.rs";
 const onTrunk = `${links.trunk.replace("/tree/", "/blob/")}/${file}`;
@@ -33,43 +31,7 @@ const commands = [
     : "git clone --branch dev/trunk https://github.com/TermOxide/TermOxide",
   "cd TermOxide/demos/hot_reload_app && termoxide run",
 ];
-
-const lightStillImage = await getImage({ src: lightStill, format: "webp" });
-const darkStillImage = await getImage({ src: darkStill, format: "webp" });
 ---
-
-<script>
-  // Play swaps the still capture for the GIF, Stop swaps it back. The GIF
-  // plays from the start unless the visitor asked for reduced motion.
-  const recording = document.querySelector<HTMLElement>(".recording");
-  const source = recording?.querySelector("source");
-  const image = recording?.querySelector("img");
-  const button = document.querySelector<HTMLButtonElement>(".play");
-
-  if (recording && source && image && button) {
-    const still = { dark: source.srcset, light: image.src, alt: image.alt };
-    const moving = {
-      dark: recording.dataset.darkGif ?? "",
-      light: recording.dataset.lightGif ?? "",
-      alt: recording.dataset.alt ?? "",
-    };
-    let playing = false;
-
-    const show = (play: boolean) => {
-      const capture = play ? moving : still;
-      playing = play;
-      source.srcset = capture.dark;
-      image.src = capture.light;
-      image.alt = capture.alt;
-      button.textContent = play ? "Stop" : "Play";
-      button.setAttribute("aria-label", play ? "Stop the recording" : "Play the recording");
-    };
-
-    button.addEventListener("click", () => show(!playing));
-    button.hidden = false;
-    show(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  }
-</script>
 
 <section class="write" aria-labelledby="write-title">
   <h2 id="write-title">Write this, get this</h2>
@@ -85,21 +47,8 @@ const darkStillImage = await getImage({ src: darkStill, format: "webp" });
       From <a href={onTrunk} {...linkAttributes(onTrunk)}><code>demos/hot_reload_app/src/lib.rs</code></a> on dev/trunk.
       With <code>termoxide run</code>, the app is a library: it needs no <code>main.rs</code>.
     </p>
-    <CommandBlock class="run" lines={commands}>
-      <button type="button" class="play" aria-label="Play the recording" hidden>Play</button>
-    </CommandBlock>
-    <div
-      class="recording"
-      data-scroll-label="external_app recording"
-      data-light-gif="/captures/external_app-light.gif"
-      data-dark-gif="/captures/external_app-dark.gif"
-      data-alt={externalAppRecordingAlt}
-    >
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset={darkStillImage.src} />
-        <img src={lightStillImage.src} width={lightStill.width} height={lightStill.height} alt={externalAppStillAlt} loading="lazy" />
-      </picture>
-    </div>
+    <CommandBlock class="run" lines={commands} />
+    <Recording description={demoRecordingAlt} label="hot_reload_app recording" />
   </div>
 </section>
 
@@ -129,20 +78,6 @@ const darkStillImage = await getImage({ src: darkStill, format: "webp" });
   .write :global(.run) {
     border-top: 1px solid var(--rule);
     border-bottom: 1px solid var(--rule);
-  }
-
-  /* Like the terminal frame (E4), the capture keeps a readable width and
-     scrolls sideways on narrow screens. */
-  .recording {
-    overflow-x: auto;
-    scrollbar-color: var(--muted) var(--bg);
-  }
-
-  img {
-    display: block;
-    width: 100%;
-    min-width: 43rem;
-    height: auto;
   }
 
   .source {
