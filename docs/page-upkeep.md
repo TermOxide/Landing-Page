@@ -86,20 +86,19 @@ The update job reads public sources only: the framework repository through the G
 | Field of `live.json` | Read from | Shown in | What changes on the page |
 | --- | --- | --- | --- |
 | `published` | crates.io, crate `termoxide` | Hero | "Not published yet" becomes "`termoxide` X.Y on crates.io" |
-| `rsxMerged` | Whether `demos/external_app_rsx/src/main.rs` exists on `dev/trunk` | Hero, Write this | The "rsx! in review" label and caption change once it is merged |
+| `rsxMerged` | Whether `demos/external_app_rsx/src/main.rs` exists on `dev/trunk` | Hero | The "rsx! in review" label goes once it is merged |
 | `inReview` | Open pull requests of the framework (rule in section 5) | Status, "In review" | One row per feature, with its number of open pull requests |
 | `versions` | Every `Cargo.toml` of `dev/trunk` | Built on | Versions follow the framework (`0.9.2` shows as `0.9`) |
 | `demosOnMain` | Whether `main` of the framework has a `demos/` folder | Write this | The clone command drops `--branch dev/trunk` |
 
 The test count is not in this file: the Hero shows a floor, "450+ tests", written by hand in `src/data/facts.ts` (see section 9).
 
-The update job also copies three source files, compared byte for byte:
+The update job also copies two source files, compared byte for byte:
 
 | Copy | Source |
 | --- | --- |
-| `src/data/code/external_app.rs` | `demos/external_app/src/main.rs` on `dev/trunk` |
+| `src/data/code/hot_reload_app.rs` | `demos/hot_reload_app/src/lib.rs` on `dev/trunk` |
 | `src/data/code/event.rs` | `crates/termoxide_event/src/event.rs` on `dev/trunk` |
-| `src/data/code/external_app_rsx.rs` | `demos/external_app_rsx/src/main.rs`, from pull request #206 while it is open, from `dev/trunk` once merged |
 
 "Works today" and "Planned" in the Status section stay hand-written in `src/data/status.ts`.
 

@@ -1,33 +1,41 @@
-use any_spawner::Executor;
-use color_eyre::Result;
+//! The mouse demo of `external_app_mouse` with hot reload: built natively for
+//! the executable, and as a wasm component for the guest.
+
 use ratatui::{
     layout::Rect,
     style::{Color, Style},
 };
-use termoxide::{App, run_with_app};
+use serde::{Deserialize, Serialize};
+use termoxide::App;
 use termoxide_event::event::{Event, KeyCode, KeyModifiers};
-use termoxide_reactive::Signal;
+use termoxide_reactive::{Signal, Unrecorded};
 use termoxide_rendering::{
     builder::{Container, NodeBuilder, el, text},
     view_node::ViewNode,
 };
 
-#[derive(Clone, Copy)]
-struct AppState {
+#[derive(Clone, Copy, Serialize, Deserialize)]
+pub struct AppState {
     count: Signal<u32>,
-    ticks: Signal<u64>,
+    /// Changes ten times a second: kept with the state, but not worth a
+    /// trace entry of its own.
+    ticks: Signal<u64, Unrecorded>,
     last_key: Signal<String>,
+    last_mouse: Signal<String>,
+}
+
+impl Default for AppState {
+    fn default() -> Self {
+        Self {
+            count: Signal::new(0),
+            ticks: Signal::new(0).unrecorded(),
+            last_key: Signal::new(String::from("waiting for input")),
+            last_mouse: Signal::new(String::from("waiting for input")),
+        }
+    }
 }
 
 impl AppState {
-    fn new() -> Self {
-        Self {
-            count: Signal::new(0),
-            ticks: Signal::new(0),
-            last_key: Signal::new(String::from("waiting for input")),
-        }
-    }
-
     fn line(viewport: Rect, row_offset: u16, content: String, style: Style) -> Option<ViewNode> {
         if row_offset >= viewport.height {
             return None;
@@ -47,36 +55,42 @@ impl App for AppState {
         let _ = self.count.get();
         let _ = self.ticks.get();
         let _ = self.last_key.get();
+        let _ = self.last_mouse.get();
     }
 
     fn on_tick(&self) { self.ticks.update(|ticks| *ticks += 1); }
 
     fn handle_event(&self, event: Event) -> bool {
         match event {
-            Event::ChannelReady => {
-                self.last_key.set(String::from("waiting for input"));
-                false
-            },
+            Event::ChannelReady => false,
             Event::KeyPress(key) => {
                 self.count.update(|count| *count += 1);
                 self.last_key.set(format!("key {}+{:?}", key.modifiers, key.code));
-                key.code == KeyCode::Char('q')
-                    || (key.code == KeyCode::Char('c') && key.modifiers == KeyModifiers::CONTROL)
+                let quit = key.code == KeyCode::Char('q')
+                    || (key.code == KeyCode::Char('c') && key.modifiers == KeyModifiers::CONTROL);
+                if quit {
+                    log::info!("quitting after {} key presses", self.count.get_untracked());
+                }
+                quit
             },
-            Event::Mouse(_) => false,
+            Event::Mouse(mouse) => {
+                self.last_mouse.set(format!(
+                    "{:?} at {}:{} with {}",
+                    mouse.kind, mouse.column, mouse.row, mouse.modifiers
+                ));
+                false
+            },
         }
     }
 
-    // This demo only reads the keyboard: leave the mouse to the terminal so
-    // text selection keeps working.
-    fn mouse_capture(&self) -> bool { false }
+    fn mouse_capture(&self) -> bool { true }
 
     fn build_view(&self, viewport: Rect) -> ViewNode {
         let children: Vec<ViewNode> = [
             Self::line(
                 viewport,
                 0,
-                "external termoxide app".to_string(),
+                "hot-reloaded termoxide app".to_string(),
                 Style::default().fg(Color::Cyan),
             ),
             Self::line(
@@ -93,7 +107,13 @@ impl App for AppState {
             Self::line(
                 viewport,
                 2,
-                "Controls: any key counts, q or Ctrl-C quits".to_string(),
+                format!("last mouse event: {}", self.last_mouse.get_untracked()),
+                Style::default().fg(Color::Magenta),
+            ),
+            Self::line(
+                viewport,
+                3,
+                "Controls: any key counts, the mouse is reported, q or Ctrl-C quits".to_string(),
                 Style::default().fg(Color::Green),
             ),
         ]
@@ -105,11 +125,4 @@ impl App for AppState {
     }
 }
 
-#[tokio::main(flavor = "current_thread")]
-async fn main() -> Result<()> {
-    color_eyre::install()?;
-    Executor::init_tokio()?;
-
-    let local = tokio::task::LocalSet::new();
-    local.run_until(run_with_app(AppState::new())).await
-}
+termoxide_hot_reload::wasm_app!(AppState::default());

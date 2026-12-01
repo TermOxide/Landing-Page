@@ -16,8 +16,6 @@ export const links = {
   mainLoop: "https://github.com/TermOxide/TermOxide/pull/173",
   // The Event enum, whose code the Keyboard and mouse section shows.
   eventSource: "https://github.com/TermOxide/TermOxide/blob/dev/trunk/crates/termoxide_event/src/event.rs",
-  // The external_app_rsx demo, whose rsx! code the Write this section shows.
-  rsxDemo: "https://github.com/TermOxide/TermOxide/pull/206",
 };
 
 // A link that leaves the page opens in a new tab. Screen readers hear so from
