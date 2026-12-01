@@ -4,7 +4,7 @@
 // behind a native <details>, so it works without JavaScript. Keywords,
 // functions, types, literals and comments each get a colour, and keywords
 // keep weight 500 so they stand out without colour too.
-import { codeToTokensBase } from "shiki";
+import { rustHighlights, rustParser } from "../lib/rust-parser";
 
 interface Props {
   source: string;
@@ -22,34 +22,71 @@ const { source, file, from, to, folds = [], class: className } = Astro.props;
 
 const numberWidth = String(to).length;
 
-// Shiki tokenizes the whole file with the Rust grammar, so a line is read in
-// the context of the lines before it. Each colour of this theme names a token
-// class instead of a value; the colours themselves are tokens.css variables,
-// so they follow the light and dark themes.
-const theme = {
-  name: "termoxide",
-  fg: "var(--code-plain)",
-  bg: "var(--code-plain)",
-  settings: [
-    { scope: ["keyword.control", "keyword.other", "storage", "variable.language", "constant.language"], settings: { foreground: "var(--code-keyword)" } },
-    { scope: ["entity.name.function"], settings: { foreground: "var(--code-function)" } },
-    { scope: ["entity.name.type"], settings: { foreground: "var(--code-type)" } },
-    { scope: ["string", "constant.numeric", "constant.character"], settings: { foreground: "var(--code-literal)" } },
-    { scope: ["comment"], settings: { foreground: "var(--code-comment)" } },
-  ],
+// Tree-sitter parses the whole file with the Rust grammar, at build time, and
+// the grammar's own highlights query names what each piece of the syntax tree
+// is. Those names map to the five colour classes below; the colours
+// themselves are tokens.css variables, so they follow the light and dark
+// themes. Names left out (fields, operators, punctuation...) stay plain.
+const classes: Record<string, string> = {
+  keyword: "keyword",
+  "variable.builtin": "keyword",
+  // Numbers and booleans; booleans are moved to keyword below, as before.
+  "constant.builtin": "literal",
+  function: "function",
+  "function.method": "function",
+  "function.macro": "function",
+  type: "type",
+  "type.builtin": "type",
+  constructor: "type",
+  string: "literal",
+  escape: "literal",
+  constant: "literal",
+  comment: "comment",
+  "comment.documentation": "comment",
 };
 
-const tokens = await codeToTokensBase(source, { lang: "rust", theme });
+const tree = rustParser.parse(source);
+if (!tree) throw new Error(`Tree-sitter could not parse ${file}`);
+
+// One class per character of the source. Larger nodes are painted first, so
+// a node inside another keeps its own class. When several patterns capture
+// the same node, the later one in the query wins: the query lists general
+// patterns first (any field is a property) and specific ones after (a field
+// called like a function is a method).
+const charClass: (string | undefined)[] = new Array(source.length);
+const captures = rustHighlights
+  .captures(tree.rootNode)
+  .sort(
+    (a, b) =>
+      b.node.endIndex - b.node.startIndex - (a.node.endIndex - a.node.startIndex) || a.patternIndex - b.patternIndex,
+  );
+for (const { name, node } of captures) {
+  const kind = node.type === "boolean_literal" ? "keyword" : classes[name];
+  charClass.fill(kind, node.startIndex, node.endIndex);
+}
+tree.delete();
+
+// Start of each line in the source, then one entry past its end.
+const lineStarts = [0];
+for (let i = 0; i < source.length; i++) if (source[i] === "\n") lineStarts.push(i + 1);
+lineStarts.push(source.length + 1);
 
 const escape = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 function highlightLine(number: number) {
-  return (tokens[number - 1] ?? [])
-    .map(({ content, color }) => {
-      const kind = color?.match(/^var\(--code-(\w+)\)$/)?.[1];
-      return kind && kind !== "plain" ? `<span class="${kind}">${escape(content)}</span>` : escape(content);
-    })
-    .join("");
+  const start = lineStarts[number - 1] ?? source.length;
+  const end = (lineStarts[number] ?? source.length + 1) - 1;
+  let html = "";
+  // Group characters of the same class into one span.
+  for (let i = start; i < end; ) {
+    const kind = charClass[i];
+    let j = i + 1;
+    while (j < end && charClass[j] === kind) j++;
+    const text = escape(source.slice(i, j));
+    html += kind ? `<span class="${kind}">${text}</span>` : text;
+    i = j;
+  }
+  return html;
 }
 
 function lineHtml(number: number) {
