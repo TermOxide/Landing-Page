@@ -1,9 +1,10 @@
 ---
-// Built on (section 7): the five crates TermOxide depends on. Their versions
+// Built on (section 7): the four crates TermOxide depends on. Their versions
 // come from src/data/live.json, read from the Cargo.toml files on dev/trunk,
 // and show their first two parts ("0.9.2" shows as "0.9").
-// taffy sits behind a feature flag, not wired to the run loop yet; the team
-// kept it listed as planned (2026-10-31).
+// taffy is left out: dev/trunk has it only behind the optional `future`
+// feature of termoxide_layout, so no default build uses it, and Status lists
+// flexbox layout as planned.
 import live from "../../data/live.json";
 import DefinitionList from "../DefinitionList.astro";
 
@@ -14,7 +15,6 @@ const crates = [
   { name: "ratatui", definition: "Widgets, frames, and the diff that writes only changed cells" },
   { name: "crossterm", definition: "Terminal backend: raw mode, keyboard and mouse input" },
   { name: "tokio", definition: "The async runtime the event loop runs on" },
-  { name: "taffy", definition: "Flexbox layout" },
 ] as const;
 
 const items = crates.map(({ name, definition }) => ({
