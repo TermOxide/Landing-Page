@@ -82,15 +82,15 @@ if [[ -n $before ]]; then
   done < <(comm -23 "$tmp/before" "$tmp/now")
 fi
 
-# 3. Mouse demo capture. The commit is the last one that touched the demo
-# when its capture was recorded; update it with the capture.
-mouse_demo=demos/external_app_mouse
-mouse_when_recorded=b8b9347e7d01d51562b4b6205a0cad8a8b8ef344
-mouse_now=$(gh api "repos/$repo/commits?sha=dev/trunk&path=$mouse_demo&per_page=1" --jq '.[0].sha' 2>/dev/null)
-if [[ -z $mouse_now ]]; then
-  stale "Could not read the last commit of \`$mouse_demo\` on dev/trunk: the mouse capture was not checked."
-elif [[ $mouse_now != "$mouse_when_recorded" ]]; then
-  stale "\`$mouse_demo\` changed on dev/trunk ([\`${mouse_now:0:7}\`]($site/commit/$mouse_now)) since its capture: record the captures again (README, step 3), then set \`mouse_when_recorded\` in scripts/update/report.sh."
+# 3. Demo recording. The commit is the last one that touched the demo when
+# it was recorded; update it with the recording.
+demo=demos/hot_reload_app
+demo_when_recorded=722e0f5dbba62e9dd8e86e094aee65ce12d0df0e
+demo_now=$(gh api "repos/$repo/commits?sha=dev/trunk&path=$demo&per_page=1" --jq '.[0].sha' 2>/dev/null)
+if [[ -z $demo_now ]]; then
+  stale "Could not read the last commit of \`$demo\` on dev/trunk: the demo recording was not checked."
+elif [[ $demo_now != "$demo_when_recorded" ]]; then
+  stale "\`$demo\` changed on dev/trunk ([\`${demo_now:0:7}\`]($site/commit/$demo_now)) since it was recorded: record it again (README, step 3), then set \`demo_when_recorded\` in scripts/update/report.sh."
 fi
 
 # 4. Test count. The Hero shows a floor ("450+"), true while tests are only

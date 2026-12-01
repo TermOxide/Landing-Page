@@ -25,19 +25,18 @@ Run them from the root of the repository.
 src/
 ├── pages/            index.astro (the page), 404.astro, robots.txt.ts
 ├── layouts/          Base.astro: <head>, header, footer, page-wide scripts
-├── components/       building blocks (code block, tabs, terminal frame, labels)
+├── components/       building blocks (code block, terminal frame, recording, labels)
 │   └── sections/     one file per section of the page
 ├── data/
 │   ├── facts.ts      numbers and links shown on the page
 │   ├── status.ts     the items of the Status section
-│   ├── captures.ts   alt texts of the captures
+│   ├── captures.ts   the demo recording, its poster frame and descriptions
 │   └── code/         Rust sources shown on the page
-├── assets/captures/  still captures, converted to WebP at build time
 └── styles/tokens.css colours, type sizes and spacing, light and dark
 public/
-├── captures/         the external_app recording (GIF)
+├── captures/         the hot_reload_app recording (asciinema)
 └── images/           logo and preview image for social networks
-scripts/captures/     records the captures (see below)
+scripts/captures/     records the demo (see below)
 ```
 
 The files in `src/data/code/` are exact copies of files from the TermOxide repository and are never edited by hand, so the page only shows code that exists in the framework.
@@ -57,12 +56,12 @@ scripts/update/report.sh
 It prints nothing while nothing waits. Before a release of the page:
 
 1. **Test count**: the Hero shows `testsOnTrunk` (in `src/data/facts.ts`) followed by "+". Raise it, rounded down to a multiple of 50, when the check reports that the test markers grew by half.
-2. **Code**: if a demo or `event.rs` changed, copy the new file into `src/data/code/` and check the line numbers and folds still match.
-3. **Captures**: record them again with
+2. **Code**: if `demos/hot_reload_app/src/lib.rs` or `event.rs` changed, copy the new file into `src/data/code/` and check the line numbers and folds still match.
+3. **Recording**: record the demo again with
 
    ```sh
    scripts/captures/gen.sh <path to a TermOxide clone on dev/trunk>
    ```
 
-   It needs `cargo`, [VHS](https://github.com/charmbracelet/vhs) and `python3`. The `ticks:` counter depends on timing, so check that the light and dark stills show the same value, and that the alt texts in `src/data/captures.ts` describe what the captures show.
+   It needs `termoxide` (installed as the Write this section shows), the `wasm32-wasip2` Rust target, [asciinema](https://asciinema.org) 2 and `python3`. It types two keys and clicks, then writes `public/captures/hot_reload_app.cast`, which every player of the page plays. The `ticks:` counter depends on timing, so check that the frame the Hero stops on (`demoPoster` in `src/data/captures.ts`) shows what the descriptions there say.
 4. **Clone command**: the Write this section clones `--branch dev/trunk` because `main` has no `demos/` folder. Set `demosOnMain` to `true` in `src/data/live.json` once `main` has it.

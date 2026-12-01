@@ -86,20 +86,20 @@ The update job reads public sources only: the framework repository through the G
 | Field of `live.json` | Read from | Shown in | What changes on the page |
 | --- | --- | --- | --- |
 | `published` | crates.io, crate `termoxide` | Hero | "Not published yet" becomes "`termoxide` X.Y on crates.io" |
-| `rsxMerged` | Whether `demos/external_app_rsx/src/main.rs` exists on `dev/trunk` | Hero, Write this | The "rsx! in review" label and caption change once it is merged |
+| `cliPublished` | crates.io, crate `termoxide_cli` | Write this | The install command drops `--git` and installs from crates.io |
+| `rsxMerged` | Whether `demos/external_app_rsx/src/main.rs` exists on `dev/trunk` | Hero | The "rsx! in review" label goes once it is merged |
 | `inReview` | Open pull requests of the framework (rule in section 5) | Status, "In review" | One row per feature, with its number of open pull requests |
 | `versions` | Every `Cargo.toml` of `dev/trunk` | Built on | Versions follow the framework (`0.9.2` shows as `0.9`) |
 | `demosOnMain` | Whether `main` of the framework has a `demos/` folder | Write this | The clone command drops `--branch dev/trunk` |
 
 The test count is not in this file: the Hero shows a floor, "450+ tests", written by hand in `src/data/facts.ts` (see section 9).
 
-The update job also copies three source files, compared byte for byte:
+The update job also copies two source files, compared byte for byte:
 
 | Copy | Source |
 | --- | --- |
-| `src/data/code/external_app.rs` | `demos/external_app/src/main.rs` on `dev/trunk` |
+| `src/data/code/hot_reload_app.rs` | `demos/hot_reload_app/src/lib.rs` on `dev/trunk` |
 | `src/data/code/event.rs` | `crates/termoxide_event/src/event.rs` on `dev/trunk` |
-| `src/data/code/external_app_rsx.rs` | `demos/external_app_rsx/src/main.rs`, from pull request #206 while it is open, from `dev/trunk` once merged |
 
 "Works today" and "Planned" in the Status section stay hand-written in `src/data/status.ts`.
 
@@ -188,7 +188,7 @@ It lists:
 - `docs.termoxide.dev` not answering, while the navigation links to it;
 - a pull request listed under "Works today" that is no longer merged;
 - a feature that left "In review" since last week, to move to "Works today" by hand;
-- the source of the mouse demo changed, so its capture should be recorded again;
+- the source of the recorded demo changed, so its recording should be made again;
 - the `#[test]` markers on `dev/trunk` grew by half since the test label was set, so the label can be raised;
 - the update job failed since last Monday;
 - a data PR left open by a failed check;
@@ -202,7 +202,7 @@ A dry run writes the report on the run's page (its summary) instead of the issue
 
 ## 9. What stays manual
 
-- **Captures** of the demos: recorded with `scripts/captures/gen.sh <path to a TermOxide clone on dev/trunk>`; needs `cargo`, [VHS](https://github.com/charmbracelet/vhs) and `python3`. Check that the light and dark stills show the same `ticks:` value, and that the alt texts in `src/data/captures.ts` describe them.
+- **Demo recording**: made with `scripts/captures/gen.sh <path to a TermOxide clone on dev/trunk>`; needs `termoxide`, the `wasm32-wasip2` Rust target, [asciinema](https://asciinema.org) 2 and `python3`. Check that the frame the page stops on (`demoPoster` in `src/data/captures.ts`) shows what the descriptions there say.
 - **Test count**: "450+" in `src/data/facts.ts`, the `cargo test` count rounded down to a multiple of 50, raised by hand when the Monday report says the `#[test]` markers grew by half (section 8). Later, the framework is meant to send the exact count (section 12).
 - **"Works today" and "Planned"** rows in `src/data/status.ts`.
 - **Docs link** in `nav` of `src/data/facts.ts`, once the team wants it.

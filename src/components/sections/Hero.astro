@@ -1,10 +1,7 @@
 ---
 // Hero (section 2): headline, status labels, subline with toggletips, the two
-// calls to action with the Watch path, and the external_app capture.
-// Capture slot depends on D3: external_app now, idle_demo if the team adopts it.
-import darkCapture from "../../assets/captures/external_app-dark.png";
-import lightCapture from "../../assets/captures/external_app-light.png";
-import { externalAppStillAlt } from "../../data/captures";
+// calls to action with the Watch path, and the hot_reload_app recording.
+import { demoPosterAlt } from "../../data/captures";
 import { linkAttributes, links, testsOnTrunk } from "../../data/facts";
 import live from "../../data/live.json";
 import Label from "../Label.astro";
@@ -52,14 +49,7 @@ const watchAttributes = { ...linkAttributes(links.repository), "aria-describedby
     about the first release.
   </p>
 
-  <TerminalFrame
-    class="capture"
-    title="external_app"
-    light={lightCapture}
-    dark={darkCapture}
-    alt={externalAppStillAlt}
-    priority
-  />
+  <TerminalFrame class="capture" title="Live demo" label="Live demo recording" description={demoPosterAlt} />
 </section>
 
 <style>

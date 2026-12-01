@@ -15,20 +15,19 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { links } from "../../src/data/facts.ts";
 
 const repo = "TermOxide/TermOxide";
 const livePath = "src/data/live.json";
 const userAgent = "termoxide-landing-page (https://termoxide.dev)";
 const token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN;
 
-// The rsx! demo is read from its pull request while it is open.
-const rsxPull = Number(links.rsxDemo.split("/").pop());
+// The rsx! demo, whose arrival on dev/trunk turns the Hero's "rsx! in review"
+// label into "works today".
 const rsxPath = "demos/external_app_rsx/src/main.rs";
 
 // Copies shown verbatim, and their source on dev/trunk.
 const copies: Record<string, string> = {
-  "external_app.rs": "demos/external_app/src/main.rs",
+  "hot_reload_app.rs": "demos/hot_reload_app/src/lib.rs",
   "event.rs": "crates/termoxide_event/src/event.rs",
 };
 
@@ -44,8 +43,7 @@ interface Pull {
   title: string;
   labels: { name: string }[];
   base: { label: string };
-  head: { label: string; sha: string };
-  state: string;
+  head: { label: string };
 }
 
 interface FeatureInReview {
@@ -173,8 +171,9 @@ async function downloadTrunk(folder: string, commit: string) {
   execFileSync("tar", ["xz", "-C", folder, "--strip-components=1"], { input: archive });
 }
 
-async function published(): Promise<string | null> {
-  const response = await get("https://crates.io/api/v1/crates/termoxide");
+// The latest version of a crate on crates.io, or null while unpublished.
+async function published(name: string): Promise<string | null> {
+  const response = await get(`https://crates.io/api/v1/crates/${name}`);
   if (response.status === 404) return null;
   const { crate } = (await response.json()) as { crate: { max_stable_version: string | null; max_version: string } };
   return crate.max_stable_version ?? crate.max_version;
@@ -185,20 +184,6 @@ async function demosOnMain(): Promise<boolean> {
   return response.status !== 404;
 }
 
-// The rsx! demo from its open pull request, or from dev/trunk once merged,
-// with the commit it was read from (null: the dev/trunk commit).
-async function rsxSource(trunk: string): Promise<{ text: string; commit: string | null }> {
-  const pull = await getJson<Pull>(`https://api.github.com/repos/${repo}/pulls/${rsxPull}`);
-  if (pull.state === "open") {
-    const response = await get(`https://raw.githubusercontent.com/${repo}/${pull.head.sha}/${rsxPath}`);
-    if (response.status === 404) throw new Error(`${rsxPath} is missing from PR #${rsxPull}.`);
-    return { text: await response.text(), commit: pull.head.sha };
-  }
-  const onTrunk = join(trunk, rsxPath);
-  if (!existsSync(onTrunk)) throw new Error(`PR #${rsxPull} is closed and ${rsxPath} is not on dev/trunk.`);
-  return { text: readFileSync(onTrunk, "utf8"), commit: null };
-}
-
 async function main() {
   const trunk = mkdtempSync(join(tmpdir(), "termoxide-trunk-"));
   try {
@@ -207,14 +192,14 @@ async function main() {
     const previous = JSON.parse(readFileSync(livePath, "utf8"));
 
     const live = {
-      published: await published(),
+      published: await published("termoxide"),
+      cliPublished: await published("termoxide_cli"),
       rsxMerged: existsSync(join(trunk, rsxPath)),
       demosOnMain: await demosOnMain(),
       inReview: inReview(await openPulls()),
       versions: versionsOn(trunk, Object.keys(previous.versions)),
     };
-    const rsx = await rsxSource(trunk);
-    const code: Record<string, string> = { "external_app_rsx.rs": rsx.text };
+    const code: Record<string, string> = {};
     for (const [copy, source] of Object.entries(copies)) {
       const path = join(trunk, source);
       if (!existsSync(path)) throw new Error(`${source} no longer exists on dev/trunk.`);
@@ -227,11 +212,6 @@ async function main() {
 
     const site = `https://github.com/${repo}`;
     console.log(`- Copied from dev/trunk at [\`${commit.slice(0, 7)}\`](${site}/commit/${commit}).`);
-    if (rsx.commit) {
-      console.log(
-        `- \`external_app_rsx.rs\` from PR #${rsxPull} at [\`${rsx.commit.slice(0, 7)}\`](${site}/commit/${rsx.commit}).`,
-      );
-    }
   } finally {
     rmSync(trunk, { recursive: true, force: true });
   }
