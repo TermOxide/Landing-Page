@@ -25,7 +25,7 @@ Run them from the root of the repository.
 src/
 ├── pages/            index.astro (the page), 404.astro, robots.txt.ts
 ├── layouts/          Base.astro: <head>, header, footer, page-wide scripts
-├── components/       building blocks (code block, tabs, terminal frame, recording, labels)
+├── components/       building blocks (code block, terminal frame, recording, labels)
 │   └── sections/     one file per section of the page
 ├── data/
 │   ├── facts.ts      numbers and links shown on the page
