@@ -202,10 +202,9 @@ A dry run writes the report on the run's page (its summary) instead of the issue
 
 ## 9. What stays manual
 
-- **Demo recording**: made with `scripts/captures/gen.sh <path to a TermOxide clone on dev/trunk>`; needs `termoxide`, the `wasm32-wasip2` Rust target, [asciinema](https://asciinema.org) 2 and `python3`. Check that the frame the page stops on (`demoPoster` in `src/data/captures.ts`) shows what the descriptions there say.
+- **Demo recording**: made with `scripts/captures/gen.sh <path to a TermOxide clone on dev/trunk>`; needs `termoxide`, the `wasm32-wasip2` Rust target, [asciinema](https://asciinema.org) 2 and `python3`. It types two keys and clicks, then writes `public/captures/hot_reload_app.cast`, which every player of the page plays. Check that the frame the page stops on (`demoPoster` in `src/data/captures.ts`) shows what the descriptions there say.
 - **Test count**: "450+" in `src/data/facts.ts`, the `cargo test` count rounded down to a multiple of 50, raised by hand when the Monday report says the `#[test]` markers grew by half (section 8). Later, the framework is meant to send the exact count (section 12).
 - **"Works today" and "Planned"** rows in `src/data/status.ts`.
-- **Docs link** in `nav` of `src/data/facts.ts`, once the team wants it.
 - **Merging the code PR** (section 7).
 
 ## 10. The token
