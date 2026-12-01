@@ -90,7 +90,7 @@ demo_now=$(gh api "repos/$repo/commits?sha=dev/trunk&path=$demo&per_page=1" --jq
 if [[ -z $demo_now ]]; then
   stale "Could not read the last commit of \`$demo\` on dev/trunk: the demo recording was not checked."
 elif [[ $demo_now != "$demo_when_recorded" ]]; then
-  stale "\`$demo\` changed on dev/trunk ([\`${demo_now:0:7}\`]($site/commit/$demo_now)) since it was recorded: record it again (README, step 3), then set \`demo_when_recorded\` in scripts/update/report.sh."
+  stale "\`$demo\` changed on dev/trunk ([\`${demo_now:0:7}\`]($site/commit/$demo_now)) since it was recorded: record it again (docs/page-upkeep.md, section 9), then set \`demo_when_recorded\` in scripts/update/report.sh."
 fi
 
 # 4. Test count. The Hero shows a floor ("450+"), true while tests are only

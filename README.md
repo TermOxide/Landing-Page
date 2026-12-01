@@ -47,21 +47,10 @@ Cloudflare Pages builds every branch pushed to GitHub. Each build gets its own p
 
 ## Keeping the page true
 
-The page states facts about the framework, so some of them go stale. The `Page upkeep` workflow updates most of them from TermOxide/TermOxide and, each Monday, keeps one open issue, labelled `page-upkeep`, listing what waits for a person ([docs/page-upkeep.md](docs/page-upkeep.md)). To print that list locally:
+The page states facts about the framework, so some of them go stale. The `Page upkeep` workflow updates most of them from TermOxide/TermOxide and, each Monday, keeps one open issue, labelled `page-upkeep`, listing what waits for a person. To print that list locally:
 
 ```sh
 scripts/update/report.sh
 ```
 
-It prints nothing while nothing waits. Before a release of the page:
-
-1. **Test count**: the Hero shows `testsOnTrunk` (in `src/data/facts.ts`) followed by "+". Raise it, rounded down to a multiple of 50, when the check reports that the test markers grew by half.
-2. **Code**: if `demos/hot_reload_app/src/lib.rs` or `event.rs` changed, copy the new file into `src/data/code/` and check the line numbers and folds still match.
-3. **Recording**: record the demo again with
-
-   ```sh
-   scripts/captures/gen.sh <path to a TermOxide clone on dev/trunk>
-   ```
-
-   It needs `termoxide` (installed as the Write this section shows), the `wasm32-wasip2` Rust target, [asciinema](https://asciinema.org) 2 and `python3`. It types two keys and clicks, then writes `public/captures/hot_reload_app.cast`, which every player of the page plays. The `ticks:` counter depends on timing, so check that the frame the Hero stops on (`demoPoster` in `src/data/captures.ts`) shows what the descriptions there say.
-4. **Clone command**: the Write this section clones `--branch dev/trunk` because `main` has no `demos/` folder. Set `demosOnMain` to `true` in `src/data/live.json` once `main` has it.
+It prints nothing while nothing waits. What stays manual (the demo recording, the test count, the "Works today" and "Planned" rows, merging the code PR) is described in [docs/page-upkeep.md](docs/page-upkeep.md), section 9.
