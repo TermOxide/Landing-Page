@@ -4,8 +4,9 @@
 // hot_reload_app.rs is a verbatim copy, never edited, of
 // demos/hot_reload_app/src/lib.rs on dev/trunk. termoxide run builds that
 // library, so the demo needs no main.rs; the page shows the whole file.
-// From src/data/live.json: once main has the demos, the clone command drops
-// --branch dev/trunk.
+// From src/data/live.json: once termoxide_cli is on crates.io, it installs
+// from there instead of the repository; once main has the demos, the clone
+// command drops --branch dev/trunk.
 import { getImage } from "astro:assets";
 import darkStill from "../../assets/captures/external_app-dark.png";
 import lightStill from "../../assets/captures/external_app-light.png";
@@ -22,10 +23,15 @@ const onTrunk = `${links.trunk.replace("/tree/", "/blob/")}/${file}`;
 const lastLine = source.trimEnd().split("\n").length;
 
 const commands = [
+  // termoxide run builds the app for this target (WebAssembly components).
+  "rustup target add wasm32-wasip2",
+  live.cliPublished
+    ? "cargo install --locked termoxide_cli"
+    : "cargo install --locked --git https://github.com/TermOxide/TermOxide --branch dev/trunk termoxide_cli",
   live.demosOnMain
     ? "git clone https://github.com/TermOxide/TermOxide"
     : "git clone --branch dev/trunk https://github.com/TermOxide/TermOxide",
-  "cd TermOxide/demos/external_app && cargo run",
+  "cd TermOxide/demos/hot_reload_app && termoxide run",
 ];
 
 const lightStillImage = await getImage({ src: lightStill, format: "webp" });

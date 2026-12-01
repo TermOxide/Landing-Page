@@ -86,6 +86,7 @@ The update job reads public sources only: the framework repository through the G
 | Field of `live.json` | Read from | Shown in | What changes on the page |
 | --- | --- | --- | --- |
 | `published` | crates.io, crate `termoxide` | Hero | "Not published yet" becomes "`termoxide` X.Y on crates.io" |
+| `cliPublished` | crates.io, crate `termoxide_cli` | Write this | The install command drops `--git` and installs from crates.io |
 | `rsxMerged` | Whether `demos/external_app_rsx/src/main.rs` exists on `dev/trunk` | Hero | The "rsx! in review" label goes once it is merged |
 | `inReview` | Open pull requests of the framework (rule in section 5) | Status, "In review" | One row per feature, with its number of open pull requests |
 | `versions` | Every `Cargo.toml` of `dev/trunk` | Built on | Versions follow the framework (`0.9.2` shows as `0.9`) |

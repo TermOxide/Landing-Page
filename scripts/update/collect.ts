@@ -171,8 +171,9 @@ async function downloadTrunk(folder: string, commit: string) {
   execFileSync("tar", ["xz", "-C", folder, "--strip-components=1"], { input: archive });
 }
 
-async function published(): Promise<string | null> {
-  const response = await get("https://crates.io/api/v1/crates/termoxide");
+// The latest version of a crate on crates.io, or null while unpublished.
+async function published(name: string): Promise<string | null> {
+  const response = await get(`https://crates.io/api/v1/crates/${name}`);
   if (response.status === 404) return null;
   const { crate } = (await response.json()) as { crate: { max_stable_version: string | null; max_version: string } };
   return crate.max_stable_version ?? crate.max_version;
@@ -191,7 +192,8 @@ async function main() {
     const previous = JSON.parse(readFileSync(livePath, "utf8"));
 
     const live = {
-      published: await published(),
+      published: await published("termoxide"),
+      cliPublished: await published("termoxide_cli"),
       rsxMerged: existsSync(join(trunk, rsxPath)),
       demosOnMain: await demosOnMain(),
       inReview: inReview(await openPulls()),
