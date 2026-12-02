@@ -1,8 +1,7 @@
 ---
 // Terminal frame (3.5): the demo recording inside a 4px double border, its
-// title set on the top border like a ratatui block title. It stops on the
-// poster frame until the visitor presses play (Recording.astro).
-import { demoPoster } from "../data/captures";
+// title set on the top border like a ratatui block title. The recording plays
+// on its own and loops (Recording.astro).
 import Recording from "./Recording.astro";
 
 interface Props {
@@ -19,7 +18,7 @@ const { title, description, label, class: className } = Astro.props;
 
 <figure class:list={["frame", className]}>
   <figcaption>{title}</figcaption>
-  <Recording description={description} label={label} poster={demoPoster} />
+  <Recording description={description} label={label} />
 </figure>
 
 <style>

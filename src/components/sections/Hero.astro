@@ -1,7 +1,7 @@
 ---
 // Hero (section 2): headline, status labels, subline with toggletips, the two
 // calls to action with the Watch path, and the hot_reload_app recording.
-import { demoPosterAlt } from "../../data/captures";
+import { demoRecordingAlt } from "../../data/captures";
 import { linkAttributes, links, testsOnTrunk } from "../../data/facts";
 import live from "../../data/live.json";
 import Label from "../Label.astro";
@@ -49,7 +49,7 @@ const watchAttributes = { ...linkAttributes(links.repository), "aria-describedby
     about the first release.
   </p>
 
-  <TerminalFrame class="capture" title="Live demo" label="Live demo recording" description={demoPosterAlt} />
+  <TerminalFrame class="capture" title="Live demo" label="Live demo recording" description={demoRecordingAlt} />
 </section>
 
 <style>

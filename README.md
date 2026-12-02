@@ -30,7 +30,7 @@ src/
 ├── data/
 │   ├── facts.ts      numbers and links shown on the page
 │   ├── status.ts     the items of the Status section
-│   ├── captures.ts   the demo recording, its poster frame and descriptions
+│   ├── captures.ts   the demo recording and its description
 │   └── code/         Rust sources shown on the page
 └── styles/tokens.css colours, type sizes and spacing, light and dark
 public/
