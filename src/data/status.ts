@@ -52,6 +52,7 @@ export const status: StatusGroup[] = [
         href: `${repository}/tree/dev/trunk/crates/termoxide_hot_reload`,
         where: "crates/termoxide_hot_reload",
       },
+      { text: "Published on crates.io", href: "https://crates.io/crates/termoxide", where: "crates.io" },
     ],
   },
   {
@@ -75,7 +76,7 @@ export const status: StatusGroup[] = [
       { text: "Flexbox layout with taffy" },
       { text: "Focus handling" },
       { text: "Widget library" },
-      { text: "Published crate and documentation" },
+      { text: "Documentation" },
     ],
   },
 ];
