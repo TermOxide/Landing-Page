@@ -1,9 +1,9 @@
 ---
 // Keyboard and mouse (section 5): how input reaches the app, the Event enum,
-// and the hot_reload_app recording, stopped on the click.
+// and the hot_reload_app recording.
 // event.rs is a verbatim copy of crates/termoxide_event/src/event.rs on
 // dev/trunk, never edited.
-import { demoPosterAlt } from "../../data/captures";
+import { demoRecordingAlt } from "../../data/captures";
 import eventSource from "../../data/code/event.rs?raw";
 import { linkAttributes, links } from "../../data/facts";
 import CodeBlock from "../CodeBlock.astro";
@@ -25,7 +25,7 @@ import TerminalFrame from "../TerminalFrame.astro";
     </p>
   </div>
 
-  <TerminalFrame class="capture" title="Live demo" label="Keyboard and mouse recording" description={demoPosterAlt} />
+  <TerminalFrame class="capture" title="Live demo" label="Keyboard and mouse recording" description={demoRecordingAlt} />
 </section>
 
 <style>
