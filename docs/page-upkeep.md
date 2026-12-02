@@ -11,7 +11,7 @@ The page states facts about TermOxide: which pull requests are in review, which 
 ```mermaid
 flowchart LR
   subgraph FW["TermOxide/TermOxide (public)"]
-    E["push to dev/trunk<br/>PR opened, closed,<br/>reopened, renamed"] --> N["notify-landing.yml"]
+    E["push to dev/trunk<br/>PR opened, closed,<br/>reopened, renamed<br/>crates.io release"] --> N["notify-landing.yml"]
   end
   subgraph LP["TermOxide/Landing-Page (private)"]
     U["update job<br/>reads the facts,<br/>copies the demo code"]
@@ -54,7 +54,7 @@ No start carries data: the signal only says that something changed, and each upd
 ```mermaid
 flowchart TD
   subgraph FW["TermOxide/TermOxide"]
-    E["push to dev/trunk, or a pull request<br/>opened, closed, reopened or renamed"] --> N["notify-landing.yml"]
+    E["push to dev/trunk, a pull request<br/>opened, closed, reopened or renamed,<br/>or a crates.io release"] --> N["notify-landing.yml"]
   end
   N -- "repository_dispatch<br/>type framework-changed, no data" --> A["update job only"]
   S["schedule: Mondays 06:17 UTC<br/>no data"] --> B["update job, then report job"]
@@ -65,14 +65,16 @@ flowchart TD
 
 | Start | When | Covers |
 | --- | --- | --- |
-| Signal from the framework | A push to `dev/trunk`; a pull request opened, closed, reopened or renamed (a new title can move it to another feature) | Most changes, within a minute |
-| Weekly cron | Every Monday (time to set when the workflow is written) | What the signal misses (below) |
+| Signal from the framework | A push to `dev/trunk`; a pull request opened, closed, reopened or renamed (a new title can move it to another feature); a release workflow that succeeds (the version reaches crates.io after the push that bumps it) | Most changes, within a minute |
+| Weekly cron | Every Monday at 06:17 UTC, sometimes later (below) | What the signal misses (below) |
 | By hand | Actions tab → Page upkeep → Run workflow, with an optional dry run that merges nothing and leaves the report issue alone | Testing, or an update wanted right away |
+
+The framework workflow listens to `pull_request_target`, which runs its copy on `dev/trunk`: stacked pull requests and pull requests with a merge conflict send the signal too. It never checks out the pull request's code, which keeps the token safe.
 
 What the signal misses, so the cron catches it up to a week later:
 
-- **Pull requests from forks**: GitHub gives no secret to a workflow started by a fork's pull request, so it cannot send the signal.
-- **Stacked pull requests**: a pull request run uses the workflow files of the pull request merged into its base branch. A stacked pull request and its base feature branch both lack `notify-landing.yml` until they are rebased on a `dev/trunk` that contains it.
+- **Pull requests from forks**: the framework workflow ignores them on purpose. Anyone can open one on the public framework, and each signal starts a run billed to this private repository.
+- **A renamed release workflow**: the release trigger names the framework workflows `Publish crates to crates.io` and `Bump workspace crate versions`; renaming either stops it without an error.
 - **A lost signal or an expired token**.
 
 Scheduled runs can start late: GitHub delays them under load and may drop some. The freshness check planned for Monday 2026-11-16 at 06:17 UTC started at 15:49 UTC, 9 h 32 later.
@@ -238,7 +240,7 @@ A GitHub App could replace the personal token later without any change on this s
 **A data PR stays open.** Its comment names the failed check. Run the same check locally (`pnpm astro check` or `pnpm build`) on the PR branch, fix the cause on `main`, then run the workflow by hand: it rebases the branch and tries again.
 
 **The framework changed and nothing happened here.**
-1. In `TermOxide/TermOxide`, check that `notify-landing.yml` ran on that push or pull request. A stacked or fork pull request does not send the signal (section 3); the Monday run catches it up.
+1. In `TermOxide/TermOxide`, check that `notify-landing.yml` ran on that push, pull request or release. A pull request from a fork does not send the signal (section 3); the Monday run catches it up.
 2. If it ran but printed that the secret is missing, the secret was not added.
 3. If the call answered `404`, the token is expired, revoked, lacks access to this repository, or names the wrong resource owner (GitHub docs, "Troubleshooting the REST API"). Replace it (section 10).
 4. Otherwise, run Page upkeep by hand.
