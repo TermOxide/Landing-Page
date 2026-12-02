@@ -66,7 +66,7 @@ flowchart TD
 | Start | When | Covers |
 | --- | --- | --- |
 | Signal from the framework | A push to `dev/trunk`; a pull request opened, closed, reopened or renamed (a new title can move it to another feature); a release workflow that succeeds (the version reaches crates.io after the push that bumps it) | Most changes, within a minute |
-| Weekly cron | Every Monday (time to set when the workflow is written) | What the signal misses (below) |
+| Weekly cron | Every Monday at 06:17 UTC, sometimes later (below) | What the signal misses (below) |
 | By hand | Actions tab → Page upkeep → Run workflow, with an optional dry run that merges nothing and leaves the report issue alone | Testing, or an update wanted right away |
 
 The framework workflow listens to `pull_request_target`, which runs its copy on `dev/trunk`: stacked pull requests and pull requests with a merge conflict send the signal too. It never checks out the pull request's code, which keeps the token safe.
