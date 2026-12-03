@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prints the body of the Monday report issue (docs/page-upkeep.md, section 8):
+# Prints the body of the report issue (docs/page-upkeep.md, section 8):
 # one Markdown checkbox per thing that waits for a person. Prints nothing when
 # nothing waits. It never changes the page. Run from the repository root, in a
 # clone with the history of main:
@@ -25,9 +25,10 @@ lines=$tmp/lines.md
 : >"$lines"
 stale() { printf -- '- [ ] %s\n' "$1" >>"$lines"; }
 
-# "Since last week" starts when the report job of the previous scheduled run
-# on main started, so a Monday GitHub skipped is still covered and the update
-# that ran just before it is not counted twice. 7 days ago without one.
+# "Since the previous run" starts when the report job of the previous
+# scheduled run on main started, so a run GitHub skipped is still covered and
+# the update that ran just before it is not counted twice. 7 days ago without
+# one.
 previous=$(gh run list --workflow "$workflow" --branch main --event schedule --status completed --limit 5 \
   --json databaseId --jq ".[] | select(.databaseId != ${GITHUB_RUN_ID:-0}) | .databaseId" 2>/dev/null | head -1)
 since=""
@@ -78,7 +79,7 @@ if [[ -n $before ]]; then
   in_review origin/main | sort >"$tmp/now"
   in_review "$before" | sort >"$tmp/before"
   while read -r name; do
-    stale "$name left \"In review\" since last week: if its pull requests were merged, add it to \"Works today\" in src/data/status.ts."
+    stale "$name left \"In review\" since the previous run: if its pull requests were merged, add it to \"Works today\" in src/data/status.ts."
   done < <(comm -23 "$tmp/before" "$tmp/now")
 fi
 
@@ -113,7 +114,7 @@ if ! curl -sfI -m 10 https://docs.termoxide.dev >/dev/null; then
   stale "docs.termoxide.dev does not answer: the Docs link in \`nav\` (src/data/facts.ts) leads nowhere."
 fi
 
-# 6. Update job failures since last week (docs/page-upkeep.md, section 11).
+# 6. Update job failures since the previous run (docs/page-upkeep.md, section 11).
 if [[ ${UPDATE_RESULT:-} == failure ]]; then
   run_url="${GITHUB_SERVER_URL:-https://github.com}/${GITHUB_REPOSITORY:-TermOxide/Landing-Page}/actions/runs/${GITHUB_RUN_ID:-}"
   stale "The update job failed in this run ([run]($run_url)): open it and read the failed step."
@@ -146,7 +147,7 @@ if [[ -n ${LINKS_EXIT:-} && $LINKS_EXIT != 0 && -s ${LINKS_REPORT:-} ]]; then
 fi
 
 if [[ -s $lines ]]; then
-  echo "These wait for a person. Each Monday the Page upkeep workflow writes this list again and closes the issue once it is empty, so ticking a box changes nothing (docs/page-upkeep.md, section 8)."
+  echo "These wait for a person. Each run of the Page upkeep workflow writes this list again and closes the issue once it is empty, so ticking a box changes nothing (docs/page-upkeep.md, section 8)."
   echo
   cat "$lines"
   if [[ -n $links ]]; then
