@@ -5,7 +5,7 @@
 // taffy is left out: dev/trunk has it only behind the optional `future`
 // feature of termoxide_layout, so no default build uses it, and Status lists
 // flexbox layout as planned.
-import live from "../../data/live.json";
+import live from "../../data/live.json" with { type: "json" };
 import DefinitionList from "../DefinitionList.astro";
 
 const shortVersion = (version: string) => version.split(".").slice(0, 2).join(".");
