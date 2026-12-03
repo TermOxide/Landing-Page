@@ -27,7 +27,7 @@ run_url="${GITHUB_SERVER_URL:-https://github.com}/${GITHUB_REPOSITORY:-TermOxide
 collected=$(mktemp -d)
 trap 'rm -rf "$collected"' EXIT
 cp src/data/live.json "$collected/live.json"
-cp -r src/data/code "$collected/code"
+cp -R src/data/code "$collected/code"
 git restore src/data
 git clean -fdq -- src/data
 
@@ -119,7 +119,7 @@ git fetch -q origin main
 code_pr=$(open_pr "$code_branch")
 switch_to "$code_branch" "$code_pr"
 rm -rf src/data/code
-cp -r "$collected/code" src/data/code
+cp -R "$collected/code" src/data/code
 git add -A src/data/code
 
 if [[ -n $code_pr ]] && git diff --quiet origin/main -- src/data/code &&
