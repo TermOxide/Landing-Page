@@ -100,7 +100,7 @@ else
     fi
 
     if [[ -n $failed ]]; then
-      gh pr comment "$data_pr" --body "Not merged: \`$failed\` failed ([run]($run_url)). Fix the cause on main, then run Page upkeep by hand (\`docs/page-upkeep.md\`, section 11)."
+      gh pr comment "$data_pr" --body "Not merged: \`$failed\` failed ([run]($run_url)). Fix the cause on main, then run Page upkeep by hand (\`docs/page-upkeep.md\`, section 10)."
       echo "Data: PR #$data_pr left open, $failed failed."
     elif [[ $dry_run == true ]]; then
       echo "Data: PR #$data_pr passes the checks; dry run, not merged."

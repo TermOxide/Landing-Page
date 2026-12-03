@@ -47,10 +47,10 @@ Cloudflare Pages builds every branch pushed to GitHub. Each build gets its own p
 
 ## Keeping the page true
 
-The page states facts about the framework, so some of them go stale. The `Page upkeep` workflow updates most of them from TermOxide/TermOxide and, each Monday, keeps one open issue, labelled `page-upkeep`, listing what waits for a person. To print that list locally:
+The page states facts about the framework, so some of them go stale. The `Page upkeep` workflow updates most of them from TermOxide/TermOxide and, after each run, keeps one open issue, labelled `page-upkeep`, listing what waits for a person. To print that list locally:
 
 ```sh
 scripts/update/report.sh
 ```
 
-It prints nothing while nothing waits. What stays manual (the demo recording, the test count, the "Works today" and "Planned" rows, merging the code PR) is described in [docs/page-upkeep.md](docs/page-upkeep.md), section 9.
+It prints only a hidden note while nothing waits. What stays manual (the demo recording, the test count, the "Works today" and "Planned" rows, merging the code PR) is described in [docs/page-upkeep.md](docs/page-upkeep.md), section 9.

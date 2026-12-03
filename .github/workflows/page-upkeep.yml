@@ -2,17 +2,15 @@
 # (docs/page-upkeep.md). The update job reads the framework, merges the new
 # src/data/live.json through a data pull request once the page checks pass,
 # and proposes the copied framework code in a code pull request that a person
-# merges. The report job, on Mondays and by hand, keeps one issue listing what
-# waits for a person. Scheduled runs and the framework's signal only use the
-# copy of this file on main.
+# merges. The report job, after each update, keeps one issue listing what
+# waits for a person. Scheduled runs only use the copy of this file on main.
 name: Page upkeep
 
 on:
-  repository_dispatch:
-    types: [framework-changed]
   schedule:
-    # Mondays, 06:17 UTC: GitHub delays runs queued at the start of the hour.
-    - cron: "17 6 * * 1"
+    # Odd days of the month, 06:17 UTC: every two days, with two days in a row
+    # after a 31st. GitHub delays runs queued at the start of the hour.
+    - cron: "17 6 */2 * *"
   workflow_dispatch:
     inputs:
       dry_run:
@@ -58,7 +56,7 @@ jobs:
       - name: Open, update or merge the pull requests
         env:
           GH_TOKEN: ${{ github.token }}
-          # Empty on the signal and the schedule: a real run.
+          # false on the schedule, which has no inputs: a real run.
           DRY_RUN: ${{ inputs.dry_run || false }}
         run: |
           git config user.name "github-actions[bot]"
@@ -66,10 +64,10 @@ jobs:
           scripts/update/publish.sh "$RUNNER_TEMP/sources.md"
 
   report:
-    # After the update, even a failed one, which it reports. Not on the
-    # framework's signal (docs/page-upkeep.md, section 8).
+    # After the update, even a failed one, which it reports
+    # (docs/page-upkeep.md, section 8).
     needs: update
-    if: ${{ !cancelled() && github.event_name != 'repository_dispatch' }}
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -118,7 +116,7 @@ jobs:
       - name: Show the report
         if: ${{ inputs.dry_run }}
         run: |
-          if [[ -s $RUNNER_TEMP/report.md ]]; then
+          if grep -q '^- \[ \] ' "$RUNNER_TEMP/report.md"; then
             cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
           else
             echo "Nothing waits for a person." >> "$GITHUB_STEP_SUMMARY"
@@ -134,16 +132,31 @@ jobs:
           body=$RUNNER_TEMP/report.md
 
           gh label create "$label" --force --color FBCA04 --description "What the Page upkeep workflow leaves for a person"
-          number=$(gh issue list --state open --label "$label" --json number --jq '.[0].number // empty')
+          # The latest issue, open or closed: report.sh read its note and its
+          # ticked boxes, so the new note must reach it even when it closes.
+          latest=$(gh issue list --state all --label "$label" --limit 1 --json number,state --jq '.[0] | select(.) | "\(.number) \(.state)"')
+          number=${latest% *}
+          state=${latest#* }
 
           # GitHub runs this step with bash -e, so no bare "test && command"
           # as a last line: a false test would fail the step.
-          if [[ ! -s $body ]]; then
-            if [[ -n $number ]]; then
+          if grep -q '^- \[ \] ' "$body"; then
+            if [[ $state != OPEN ]]; then
+              gh issue create --title "$title" --label "$label" --body-file "$body"
+            elif [[ $(gh issue view "$number" --json body --jq .body) != "$(cat "$body")" ]]; then
+              gh issue edit "$number" --body-file "$body"
+            fi
+          elif [[ -n $number ]]; then
+            # Nothing waits: the issue keeps its last list and gets the new
+            # note in place of the old one, after one blank line.
+            kept=$RUNNER_TEMP/kept.md
+            gh issue view "$number" --json body --jq .body | tr -d '\r' | sed '/^<!-- page-upkeep main=/d' |
+              awk '{ line[NR] = $0 } END { n = NR; while (n > 0 && line[n] == "") n--; for (i = 1; i <= n; i++) print line[i]; if (n) print "" }' > "$kept"
+            cat "$body" >> "$kept"
+            if [[ $(gh issue view "$number" --json body --jq .body) != "$(cat "$kept")" ]]; then
+              gh issue edit "$number" --body-file "$kept"
+            fi
+            if [[ $state == OPEN ]]; then
               gh issue close "$number" --comment "Nothing waits for a person any more."
             fi
-          elif [[ -z $number ]]; then
-            gh issue create --title "$title" --label "$label" --body-file "$body"
-          elif [[ $(gh issue view "$number" --json body --jq .body) != "$(cat "$body")" ]]; then
-            gh issue edit "$number" --body-file "$body"
           fi
