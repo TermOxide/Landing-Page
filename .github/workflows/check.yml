@@ -1,0 +1,41 @@
+# Checks each pull request to main: types (astro check), then the build.
+# Informative only: main requires no check. Pull requests the Page upkeep
+# workflow opens start no workflow, so it runs the same checks itself
+# (scripts/update/publish.sh).
+name: Check
+
+on:
+  pull_request:
+    branches: [main]
+
+# A new push to the pull request replaces the run still going.
+concurrency:
+  group: check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  page:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      # pnpm's version comes from packageManager in package.json.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          cache: true
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm astro check
+
+      - run: pnpm build
