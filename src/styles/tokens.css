@@ -1,12 +1,12 @@
 /*
- * Design tokens, from organization/redesign/04-design-system.md, section 2.
+ * Design tokens of the page.
  * --font-sans and --font-mono are defined by Astro's <Font /> (astro.config.mjs).
  */
 
 :root {
   color-scheme: light dark;
 
-  /* Colour (2.1). Amber means "in review" and nothing else. */
+  /* Colour. Amber means "in review" and nothing else. */
   --bg: #f6f6f3;
   --fg: #1b1d21;
   --muted: #616368;
@@ -24,7 +24,7 @@
   --code-type: #0f6f7a;
   --code-literal: #3d7a2a;
 
-  /* Type steps (2.2): size, line height. */
+  /* Type steps: size, line height. */
   --step-display: clamp(2.125rem, 1rem + 3.5vw, 4rem);
   --step-h2: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem);
   --step-lede: clamp(1.125rem, 1rem + 0.35vw, 1.3125rem);
@@ -35,7 +35,7 @@
   --step-code: 0.875rem;
   --step-tag: 0.8125rem;
 
-  /* Space and layout (2.3). */
+  /* Space and layout. */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -47,7 +47,7 @@
   --measure: 36em;
   --container: 80.5rem;
 
-  /* Borders (2.4): solid exists, dashed does not exist yet, double is a real capture. */
+  /* Borders: solid exists, dashed does not exist yet, double is a real capture. */
   --border-exists: 1px solid var(--fg);
   --border-planned: 1px dashed var(--muted);
   --border-capture: 4px double var(--fg);

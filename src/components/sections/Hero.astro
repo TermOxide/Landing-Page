@@ -1,5 +1,5 @@
 ---
-// Hero (section 2): headline, status labels, subline with toggletips, the two
+// Hero: headline, status labels, subline with toggletips, the two
 // calls to action with the Watch path, and the hot_reload_app recording.
 import { demoRecordingAlt } from "../../data/captures";
 import { linkAttributes, links, testsOnTrunk } from "../../data/facts";
@@ -67,7 +67,7 @@ const watchAttributes = { ...linkAttributes(links.repository), "aria-describedby
     text-wrap: balance;
   }
 
-  /* One row of separate labels under the headline (D4), wrapping when narrow. */
+  /* One row of separate labels under the headline, wrapping when narrow. */
   .labels {
     display: flex;
     flex-wrap: wrap;
@@ -91,7 +91,7 @@ const watchAttributes = { ...linkAttributes(links.repository), "aria-describedby
     margin-top: var(--space-6);
   }
 
-  /* Buttons (3.2): links styled as buttons, at least 44 px high. */
+  /* Buttons: links styled as buttons, at least 44 px high. */
   .button {
     display: inline-block;
     padding: var(--space-3) 1.25rem;
@@ -123,7 +123,7 @@ const watchAttributes = { ...linkAttributes(links.repository), "aria-describedby
     line-height: 1.9;
   }
 
-  /* Key chip (3.3): a word of GitHub's interface, not a control of this page. */
+  /* Key chip: a word of GitHub's interface, not a control of this page. */
   .key {
     display: inline-block;
     padding: 0 0.375rem;
