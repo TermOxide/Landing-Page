@@ -1,10 +1,11 @@
 {
   "name": "landing-page",
+  "private": true,
   "type": "module",
   "version": "0.0.1",
   "packageManager": "pnpm@12.6.0",
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=24"
   },
   "scripts": {
     "dev": "astro dev",

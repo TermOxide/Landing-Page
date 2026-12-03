@@ -4,7 +4,7 @@ The one-page website of [TermOxide](https://github.com/TermOxide/TermOxide), ser
 
 ## Requirements
 
-- Node.js 22.12 or later.
+- Node.js 24 or later.
 - pnpm, at the version pinned in `package.json` (`packageManager`).
 
 ## Commands
