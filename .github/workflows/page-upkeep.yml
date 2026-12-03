@@ -116,7 +116,7 @@ jobs:
       - name: Show the report
         if: ${{ inputs.dry_run }}
         run: |
-          if [[ -s $RUNNER_TEMP/report.md ]]; then
+          if grep -q '^- \[ \] ' "$RUNNER_TEMP/report.md"; then
             cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
           else
             echo "Nothing waits for a person." >> "$GITHUB_STEP_SUMMARY"
@@ -132,16 +132,31 @@ jobs:
           body=$RUNNER_TEMP/report.md
 
           gh label create "$label" --force --color FBCA04 --description "What the Page upkeep workflow leaves for a person"
-          number=$(gh issue list --state open --label "$label" --json number --jq '.[0].number // empty')
+          # The latest issue, open or closed: report.sh read its note and its
+          # ticked boxes, so the new note must reach it even when it closes.
+          latest=$(gh issue list --state all --label "$label" --limit 1 --json number,state --jq '.[0] | select(.) | "\(.number) \(.state)"')
+          number=${latest% *}
+          state=${latest#* }
 
           # GitHub runs this step with bash -e, so no bare "test && command"
           # as a last line: a false test would fail the step.
-          if [[ ! -s $body ]]; then
-            if [[ -n $number ]]; then
+          if grep -q '^- \[ \] ' "$body"; then
+            if [[ $state != OPEN ]]; then
+              gh issue create --title "$title" --label "$label" --body-file "$body"
+            elif [[ $(gh issue view "$number" --json body --jq .body) != "$(cat "$body")" ]]; then
+              gh issue edit "$number" --body-file "$body"
+            fi
+          elif [[ -n $number ]]; then
+            # Nothing waits: the issue keeps its last list and gets the new
+            # note in place of the old one, after one blank line.
+            kept=$RUNNER_TEMP/kept.md
+            gh issue view "$number" --json body --jq .body | tr -d '\r' | sed '/^<!-- page-upkeep main=/d' |
+              awk '{ line[NR] = $0 } END { n = NR; while (n > 0 && line[n] == "") n--; for (i = 1; i <= n; i++) print line[i]; if (n) print "" }' > "$kept"
+            cat "$body" >> "$kept"
+            if [[ $(gh issue view "$number" --json body --jq .body) != "$(cat "$kept")" ]]; then
+              gh issue edit "$number" --body-file "$kept"
+            fi
+            if [[ $state == OPEN ]]; then
               gh issue close "$number" --comment "Nothing waits for a person any more."
             fi
-          elif [[ -z $number ]]; then
-            gh issue create --title "$title" --label "$label" --body-file "$body"
-          elif [[ $(gh issue view "$number" --json body --jq .body) != "$(cat "$body")" ]]; then
-            gh issue edit "$number" --body-file "$body"
           fi
