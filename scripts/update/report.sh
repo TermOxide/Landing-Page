@@ -120,7 +120,7 @@ if ! curl -sfI -m 10 https://docs.termoxide.dev >/dev/null; then
   stale "docs.termoxide.dev does not answer: the Docs link in \`nav\` (src/data/facts.ts) leads nowhere."
 fi
 
-# 6. The latest update job on main failed (docs/page-upkeep.md, section 11).
+# 6. The latest update job on main failed (docs/page-upkeep.md, section 10).
 # A failure that a later run fixed needs nobody, so it is not listed.
 if [[ -n ${UPDATE_RESULT:-} ]]; then
   update_result=$UPDATE_RESULT
@@ -137,7 +137,7 @@ if [[ $update_result == failure ]]; then
 fi
 
 # 7. Pull requests the update left for a person (docs/page-upkeep.md,
-# sections 6, 7 and 11).
+# sections 6, 7 and 10).
 data_pr=$(gh pr list --head chore/auto-update/data --state open --json number,url --jq '.[0] | select(.) | "\(.number)\t\(.url)"' 2>/dev/null)
 if [[ -n $data_pr ]]; then
   stale "Data PR [#${data_pr%%$'\t'*}](${data_pr#*$'\t'}) is still open, which happens when a check failed: its last comment names the check."
