@@ -154,6 +154,17 @@ if [[ -n ${LINKS_EXIT:-} && $LINKS_EXIT != 0 && -s ${LINKS_REPORT:-} ]]; then
   links=$LINKS_REPORT
 fi
 
+# 9. GitHub stops the schedule of a public repository after 60 days without
+# activity (docs/page-upkeep.md, section 10). Its docs do not say what counts,
+# so the last commit on main stands for it, with 15 days to react.
+last_commit=$(git log -1 --format=%ct origin/main 2>/dev/null)
+if [[ -n $last_commit ]]; then
+  idle_days=$(( ($(date +%s) - last_commit) / 86400 ))
+  if (( idle_days >= 45 )); then
+    stale "No commit on main for $idle_days days: GitHub stops the schedule of this workflow after 60 days without activity. Merge a pending pull request or commit to main (docs/page-upkeep.md, section 10)."
+  fi
+fi
+
 if [[ -s $lines ]]; then
   echo "These wait for a person. Each run of the Page upkeep workflow writes this list again and closes the issue once it is empty. Tick a line about a feature that left \"In review\" once it is handled: the next run drops it. The other lines go away on their own once their cause is fixed (docs/page-upkeep.md, section 8)."
   echo

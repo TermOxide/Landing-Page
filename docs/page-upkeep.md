@@ -175,6 +175,7 @@ It lists:
 - the latest update job failed;
 - a data PR left open by a failed check;
 - a code PR waiting for a review.
+- no commit on `main` for 45 days, while GitHub stops the schedule after 60 days without activity.
 
 A line about a feature that left "In review" stays until a person ticks it, because only a person can tell whether the feature goes to "Works today"; the next run then drops it. The other lines go away on their own once their cause is fixed, so ticking them changes nothing. A failed update is listed only while the latest attempt failed: a failure that a later run fixed needs nobody.
 
@@ -198,6 +199,8 @@ A dry run writes the report on the run's page (its summary) instead of the issue
 **The page lags behind the framework.** Expected for up to about two days, more when a scheduled run is late. To update it now, run Page upkeep by hand (section 12).
 
 **A scheduled run is late.** Expected: GitHub delays scheduled runs under load, by up to several hours. Nothing to do.
+
+**No commit on main for 45 days.** In a public repository, GitHub stops a scheduled workflow after 60 days without activity, and its documentation does not say what counts as activity. Merge a pending pull request or commit to `main` before day 60. Once stopped, the workflow starts again with the "Enable workflow" button (Actions tab → Page upkeep), with `gh workflow enable page-upkeep.yml`, or with a commit that changes its `cron` line. Notifications of the schedule go to the person who last changed that line or re-enabled the workflow.
 
 ## 11. Planned changes
 
