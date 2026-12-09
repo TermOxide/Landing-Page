@@ -1,4 +1,4 @@
-// Items of the Status section, from 03-art-direction-brief.md. Text between
+// Items of the Status section. Text between
 // backticks shows as code. "In review" comes from src/data/live.json, written
 // by scripts/update/collect.ts; move a feature that leaves it to "Works today"
 // by hand. Planned items have no link: nothing exists yet to point to.
@@ -68,7 +68,7 @@ export const status: StatusGroup[] = [
   },
   {
     // dev/trunk has a taffy layout engine behind a feature flag, not wired to
-    // the run loop; the team kept it under "Planned" (2026-10-31).
+    // the run loop; it stays under "Planned" (2026-10-31).
     id: "planned",
     tone: "planned",
     title: "Planned",

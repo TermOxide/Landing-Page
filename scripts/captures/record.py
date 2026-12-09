@@ -52,8 +52,11 @@ while True:
         if ENTER.encode() in seen:
             shown = time.monotonic()
 _, status = os.waitpid(pid, 0)
-if status != 0:
-    sys.exit(f"asciinema rec exited with status {status}.")
+code = os.waitstatus_to_exitcode(status)
+if code < 0:
+    sys.exit(f"asciinema rec was stopped by signal {-code}.")
+if code != 0:
+    sys.exit(f"asciinema rec exited with code {code}.")
 
 # Cut the cast to the app: from the event that enters the alternate screen to
 # the one that leaves it, both cut at the sequence itself.
@@ -61,8 +64,12 @@ with open(raw) as f:
     header = json.loads(f.readline())
     events = [json.loads(line) for line in f if line.strip()]
 os.remove(raw)
-first = next(i for i, e in enumerate(events) if e[1] == "o" and ENTER in e[2])
-last = next(i for i, e in enumerate(events) if i >= first and e[1] == "o" and LEAVE in e[2])
+first = next((i for i, e in enumerate(events) if e[1] == "o" and ENTER in e[2]), None)
+if first is None:
+    sys.exit("The recording never enters the alternate screen: the app did not start.")
+last = next((i for i, e in enumerate(events) if i >= first and e[1] == "o" and LEAVE in e[2]), None)
+if last is None:
+    sys.exit("The recording never leaves the alternate screen: the app did not quit on q.")
 kept = [e for e in events[first : last + 1] if e[1] == "o"]
 kept[0][2] = kept[0][2][kept[0][2].index(ENTER) :]
 kept[-1][2] = kept[-1][2][: kept[-1][2].index(LEAVE)]

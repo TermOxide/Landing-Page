@@ -1,5 +1,5 @@
 ---
-// Write this, get this (section 3): the code of a demo, the commands that run
+// Write this, get this: the code of a demo, the commands that run
 // it, and its recording.
 // hot_reload_app.rs is a verbatim copy, never edited, of
 // demos/hot_reload_app/src/lib.rs on dev/trunk. termoxide run builds that
@@ -10,7 +10,7 @@
 import { demoRecordingAlt } from "../../data/captures";
 import source from "../../data/code/hot_reload_app.rs?raw";
 import { linkAttributes, links } from "../../data/facts";
-import live from "../../data/live.json";
+import live from "../../data/live.json" with { type: "json" };
 import CodeBlock from "../CodeBlock.astro";
 import CommandBlock from "../CommandBlock.astro";
 import Label from "../Label.astro";

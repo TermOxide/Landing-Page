@@ -1,10 +1,9 @@
 ---
-// How it redraws (section 4): the pipeline from a signal change to the
+// How it redraws: the pipeline from a signal change to the
 // terminal, and the honest note on what is rebuilt.
 // Never claim that only what changed is redrawn: the framework rebuilds the
 // whole view, and only ratatui's diff saves cells.
-// Proof depends on D3: a link to PR #173 now, the idle_demo frame counter if
-// the team adopts it.
+// Proof: a link to PR #173.
 import { linkAttributes, links } from "../../data/facts";
 
 const steps = [
@@ -47,7 +46,7 @@ const steps = [
 </section>
 
 <style>
-  /* Pipeline diagram (3.10): a column below 64rem, a row from 64rem. The five
+  /* Pipeline diagram: a column below 64rem, a row from 64rem. The five
      steps need about 57rem in a row, so at the page's 48rem breakpoint they
      would wrap and leave an arrow at the end of the first line. */
   .pipeline {

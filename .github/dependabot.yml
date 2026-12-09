@@ -1,0 +1,26 @@
+# One pull request a month for the actions of the workflows, one for the
+# page's dependencies. GitHub sends no security alert for the pnpm
+# dependencies: pnpm 12 writes pnpm-lock.yaml as two YAML documents, which the
+# dependency graph does not read. These pull requests are the only notice.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: chore
+    groups:
+      actions:
+        patterns: ["*"]
+
+  # npm covers pnpm and its lockfile.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: chore
+    groups:
+      dependencies:
+        patterns: ["*"]
